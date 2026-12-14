@@ -1,0 +1,6 @@
+{
+  "name": "CarePulse & ClaimShield",
+  "description": "End-to-End Hospital-to-Settlement Insurance Companion, Scoped Policy AI, Dispute Platform & Insurer Insights",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

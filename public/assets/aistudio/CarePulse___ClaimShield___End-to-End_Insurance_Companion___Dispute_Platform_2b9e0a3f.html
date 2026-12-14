@@ -1,0 +1,1720 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CarePulse & ClaimShield — Insurance Companion, Dispute & Insights</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            care: {
+              50: '#F0FDFA',
+              100: '#CCFBF1',
+              200: '#99F6E4',
+              600: '#0D9488',
+              700: '#0F766E',
+              800: '#115E59',
+              900: '#134E4A',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      background-color: #F8FAFC;
+      color: #0F172A;
+      font-family: 'Inter', system-ui, sans-serif;
+    }
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #F1F5F9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #CBD5E1;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94A3B8;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- TOP HEADER -->
+  <header class="sticky top-0 z-30 bg-care-900 text-white border-b border-care-800 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-wrap items-center justify-between gap-3">
+      <!-- Brand -->
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-xl bg-care-700 border border-care-600/60 flex items-center justify-center shrink-0">
+          <svg class="w-5 h-5 text-teal-200" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 8.25c0-2.485-2.099-4.5-4.688-4.5-1.935 0-3.597 1.126-4.312 2.733-.715-1.607-2.377-2.733-4.313-2.733C5.1 3.75 3 5.765 3 8.25c0 7.22 9 12 9 12s9-4.78 9-12z" />
+          </svg>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="font-bold text-base sm:text-lg tracking-tight">CarePulse & ClaimShield</span>
+            <span id="sync-status-pill" class="px-2 py-0.5 rounded-full text-[11px] font-medium bg-care-800 text-teal-200 border border-care-700">
+              Local + Firestore Ready
+            </span>
+          </div>
+          <p class="text-[11px] text-teal-100/80 hidden sm:block">Hospital-to-Settlement Companion • Scoped Policy AI • Dispute & Insurer Insights</p>
+        </div>
+      </div>
+
+      <!-- Case Switcher & Actions -->
+      <div class="flex flex-wrap items-center gap-2">
+        <select id="case-switcher" onchange="selectCase(this.value)"
+          class="bg-care-800 text-white text-xs sm:text-sm font-medium px-3 py-2 rounded-xl border border-care-700 focus:outline-none focus:ring-2 focus:ring-teal-400">
+        </select>
+
+        <button onclick="openNewCaseModal()"
+          class="px-3 py-2 rounded-xl bg-teal-500 hover:bg-teal-400 text-slate-950 font-semibold text-xs transition flex items-center gap-1.5">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+          </svg>
+          <span>New Case</span>
+        </button>
+
+        <button onclick="toggleInsightsDrawer()"
+          class="px-3 py-2 rounded-xl bg-care-800 hover:bg-care-700 text-teal-100 font-semibold text-xs border border-care-700 transition flex items-center gap-1.5">
+          <svg class="w-4 h-4 text-amber-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 13.125C3 12.504 3.504 12 4.125 12h2.25c.621 0 1.125.504 1.125 1.125v6.75C7.5 20.496 6.996 21 6.375 21h-2.25A1.125 1.125 0 013 19.875v-6.75zM9.75 8.625c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125v11.25c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V8.625zM16.5 4.125c0-.621.504-1.125 1.125-1.125h2.25C20.496 3 21 3.504 21 4.125v15.75c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V4.125z" />
+          </svg>
+          <span>Insurer Insights</span>
+        </button>
+
+        <button onclick="openSettingsModal()"
+          class="px-3 py-2 rounded-xl bg-care-800 hover:bg-care-700 text-teal-100 font-semibold text-xs border border-care-700 transition">
+          AI / Cloud Config
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ACTIVE CASE BANNER & 5-STAGE LIFECYCLE STEPPER -->
+  <section class="bg-white border-b border-slate-200 shadow-2xs">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 space-y-4">
+      <!-- Case Summary Strip -->
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <div class="flex flex-wrap items-center gap-2">
+            <h1 id="case-header-title" class="text-lg sm:text-xl font-bold text-slate-900">Loading Case...</h1>
+            <span id="case-claim-badge" class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-teal-50 text-care-800 border border-teal-200">
+              Claim #
+            </span>
+            <span id="case-stress-badge" class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-50 text-amber-800 border border-amber-200">
+              Stress: Moderate
+            </span>
+          </div>
+          <p id="case-header-sub" class="text-xs sm:text-sm text-slate-600 mt-0.5">Hospital • Insurer • TPA</p>
+        </div>
+        <div class="flex items-center gap-2 text-xs">
+          <span class="text-slate-500">Current Stage:</span>
+          <span id="current-stage-pill" class="px-3 py-1 rounded-full font-bold bg-care-700 text-white">Stage 1</span>
+        </div>
+      </div>
+
+      <!-- 5-Stage Stepper -->
+      <div class="grid grid-cols-1 sm:grid-cols-5 gap-2">
+        <button onclick="goToStage(1)" id="step-btn-1" class="text-left p-3 rounded-xl border transition">
+          <div class="text-[11px] font-bold uppercase tracking-wider opacity-75">Stage 1</div>
+          <div class="text-xs sm:text-sm font-bold mt-0.5">Admission & Claim</div>
+          <div class="text-[11px] opacity-80 truncate">Policy, prospectus & check-ins</div>
+        </button>
+        <button onclick="goToStage(2)" id="step-btn-2" class="text-left p-3 rounded-xl border transition">
+          <div class="text-[11px] font-bold uppercase tracking-wider opacity-75">Stage 2</div>
+          <div class="text-xs sm:text-sm font-bold mt-0.5">TPA & Policy AI</div>
+          <div class="text-[11px] opacity-80 truncate">Contacts & scoped policy Q&A</div>
+        </button>
+        <button onclick="goToStage(3)" id="step-btn-3" class="text-left p-3 rounded-xl border transition">
+          <div class="text-[11px] font-bold uppercase tracking-wider opacity-75">Stage 3</div>
+          <div class="text-xs sm:text-sm font-bold mt-0.5">Discharge & FnF</div>
+          <div class="text-[11px] opacity-80 truncate">Recovery & settlement check</div>
+        </button>
+        <button onclick="goToStage(4)" id="step-btn-4" class="text-left p-3 rounded-xl border transition">
+          <div class="text-[11px] font-bold uppercase tracking-wider opacity-75">Stage 4</div>
+          <div class="text-xs sm:text-sm font-bold mt-0.5">Dispute & Advisor</div>
+          <div class="text-[11px] opacity-80 truncate">Trail, Ombudsman & Samadhan</div>
+        </button>
+        <button onclick="goToStage(5)" id="step-btn-5" class="text-left p-3 rounded-xl border transition">
+          <div class="text-[11px] font-bold uppercase tracking-wider opacity-75">Stage 5</div>
+          <div class="text-xs sm:text-sm font-bold mt-0.5">Verdict & Insights</div>
+          <div class="text-[11px] opacity-80 truncate">Advisor tracking & insurer data</div>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- MAIN WORKSPACE -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+    <!-- LEFT COLUMN (7 COLS): ACTIVE STAGE WORKFLOW -->
+    <div class="lg:col-span-7 space-y-6">
+
+      <!-- STAGE 1: ADMISSION, CLAIM REGISTERED & COMPASSIONATE CHECK-INS -->
+      <section id="stage-panel-1" class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-xs space-y-5">
+        <div class="flex items-start justify-between gap-3 border-b border-slate-100 pb-4">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-care-700">Stage 1 • Hospital Admission & Claim Registered</span>
+            <h2 class="text-lg font-bold text-slate-900 mt-0.5">Compassionate Care Check-Ins & Enrollment Docs</h2>
+            <p class="text-xs text-slate-600 mt-1">
+              We begin right after admission when the policy & enrollment prospectus are shared and the claim is registered. Every check-in is saved to this case's Markdown trail.
+            </p>
+          </div>
+          <span class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 shrink-0">
+            Claim Registered
+          </span>
+        </div>
+
+        <!-- Enrollment Policy & Prospectus Context -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+          <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+            <div class="flex items-center justify-between mb-1">
+              <span class="text-[11px] font-bold uppercase text-slate-500">Policy Document (Enrollment)</span>
+              <span class="text-[11px] font-semibold text-care-700">Active KB</span>
+            </div>
+            <textarea id="s1-policy-doc" rows="4" onchange="updateCaseKnowledgeBase()"
+              class="w-full text-xs bg-white border border-slate-200 rounded-lg p-2.5 text-slate-800 focus:outline-none focus:ring-2 focus:ring-care-600"></textarea>
+          </div>
+
+          <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+            <div class="flex items-center justify-between mb-1">
+              <span class="text-[11px] font-bold uppercase text-slate-500">Policy Prospectus (Inclusions/Exclusions)</span>
+              <span class="text-[11px] font-semibold text-care-700">Enrollment KB</span>
+            </div>
+            <textarea id="s1-prospectus-doc" rows="4" onchange="updateCaseKnowledgeBase()"
+              class="w-full text-xs bg-white border border-slate-200 rounded-lg p-2.5 text-slate-800 focus:outline-none focus:ring-2 focus:ring-care-600"></textarea>
+          </div>
+        </div>
+
+        <!-- Periodic Compassionate Health & Discharge Check-In Simulator -->
+        <div class="p-4 rounded-xl bg-care-50/70 border border-care-200/80 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h3 class="text-sm font-bold text-care-900">Periodic Companion Check-In</h3>
+            <button onclick="sendPeriodicCheckIn()"
+              class="px-3 py-1.5 rounded-lg bg-care-700 hover:bg-care-800 text-white text-xs font-semibold transition">
+              Send Periodic Health & Discharge Check-In
+            </button>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
+            <div>
+              <label class="block font-semibold text-slate-700 mb-1">Patient Health Now</label>
+              <select id="checkin-health" class="w-full px-2.5 py-2 rounded-lg border border-slate-300 bg-white">
+                <option value="Stable & recovering smoothly">Stable & recovering smoothly</option>
+                <option value="In pain / feeling anxious about bills">In pain / feeling anxious about bills</option>
+                <option value="Post-op / awaiting doctor rounds">Post-op / awaiting doctor rounds</option>
+              </select>
+            </div>
+            <div>
+              <label class="block font-semibold text-slate-700 mb-1">Discharge Status</label>
+              <select id="checkin-discharge" class="w-full px-2.5 py-2 rounded-lg border border-slate-300 bg-white">
+                <option value="Admitted — not yet discharged">Admitted — not yet discharged</option>
+                <option value="Discharge planned within 24 hrs">Discharge planned within 24 hrs</option>
+                <option value="Discharged — awaiting final bill/claim">Discharged — awaiting final bill/claim</option>
+              </select>
+            </div>
+            <div>
+              <label class="block font-semibold text-slate-700 mb-1">Current Stress Level</label>
+              <select id="checkin-stress" onchange="syncStressBadge()" class="w-full px-2.5 py-2 rounded-lg border border-slate-300 bg-white">
+                <option value="Calm">Calm</option>
+                <option value="Moderate" selected>Moderate</option>
+                <option value="High Stress">High Stress</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="flex gap-2">
+            <input type="text" id="checkin-issue-input" placeholder="Share any issue you or the caregiver are facing right now..."
+              class="flex-1 px-3 py-2 rounded-lg border border-slate-300 bg-white text-xs focus:outline-none focus:ring-2 focus:ring-care-600" />
+            <button onclick="submitCaregiverUpdate()"
+              class="px-4 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold transition">
+              Log Update
+            </button>
+          </div>
+        </div>
+
+        <div class="flex justify-end">
+          <button onclick="goToStage(2)"
+            class="px-4 py-2.5 rounded-xl bg-care-700 hover:bg-care-800 text-white text-xs sm:text-sm font-semibold transition flex items-center gap-1.5">
+            <span>Next: Stage 2 — TPA & Policy Guidance</span>
+            <span>→</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- STAGE 2: TPA & INSURER CONTACT DIRECTORY + STRESS GUIDANCE -->
+      <section id="stage-panel-2" class="hidden bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-xs space-y-5">
+        <div class="flex items-start justify-between gap-3 border-b border-slate-100 pb-4">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-care-700">Stage 2 • TPA & Insurer Escalation</span>
+            <h2 class="text-lg font-bold text-slate-900 mt-0.5">TPA Contacts, Policy Rules & Stress Support</h2>
+            <p class="text-xs text-slate-600 mt-1">
+              When stress rises, use the insurer/TPA contact details from your policy document below, check coverage rules in the scoped AI assistant, and log what the TPA tells you.
+            </p>
+          </div>
+          <span class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-amber-50 text-amber-800 border border-amber-200 shrink-0">
+            TPA Check-In
+          </span>
+        </div>
+
+        <!-- Extracted TPA & Insurer Contact Card -->
+        <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-600">TPA & Insurer Contacts (From Policy Document)</h3>
+            <span class="text-[11px] text-care-700 font-semibold">Editable & Saved to Trail</span>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+            <div>
+              <label class="block font-semibold text-slate-700 mb-1">TPA / Insurer Name & Desk ID</label>
+              <input type="text" id="tpa-desk-id" onchange="saveTpaContacts()"
+                class="w-full px-2.5 py-2 rounded-lg border border-slate-300 bg-white" />
+            </div>
+            <div>
+              <label class="block font-semibold text-slate-700 mb-1">Helpline / Cashless Number</label>
+              <input type="text" id="tpa-phone" onchange="saveTpaContacts()"
+                class="w-full px-2.5 py-2 rounded-lg border border-slate-300 bg-white" />
+            </div>
+            <div>
+              <label class="block font-semibold text-slate-700 mb-1">Escalation / Claims Email</label>
+              <input type="text" id="tpa-email" onchange="saveTpaContacts()"
+                class="w-full px-2.5 py-2 rounded-lg border border-slate-300 bg-white" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Log What TPA Said -->
+        <div class="p-4 rounded-xl border border-slate-200 space-y-3">
+          <label class="block text-sm font-bold text-slate-900">What did the TPA or Insurer tell you?</label>
+          <textarea id="tpa-response-input" rows="3"
+            placeholder="e.g., TPA said room rent exceeds 1% cap and asked for surgeon note, or said pre-auth is pending medical review..."
+            class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-care-600"></textarea>
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <button onclick="logTpaResponse()"
+              class="px-4 py-2 rounded-xl bg-care-700 hover:bg-care-800 text-white text-xs font-semibold transition">
+              Save TPA Update & Ask Policy AI
+            </button>
+            <button onclick="goToStage(3)"
+              class="px-4 py-2 rounded-xl border border-slate-300 hover:bg-slate-50 text-slate-800 text-xs font-semibold transition">
+              Proceed to Stage 3 (Discharge) →
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- STAGE 3: DISCHARGE & CLAIM SATISFACTION + FULL & FINAL LETTER -->
+      <section id="stage-panel-3" class="hidden bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-xs space-y-5">
+        <div class="flex items-start justify-between gap-3 border-b border-slate-100 pb-4">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-care-700">Stage 3 • Discharge & Claim Satisfaction Check</span>
+            <h2 class="text-lg font-bold text-slate-900 mt-0.5">Recovery Check, Full & Final (FnF) Letter & Satisfaction</h2>
+            <p class="text-xs text-slate-600 mt-1">
+              Once discharged, we check how the patient is doing, collect the Full & Final claim letter for model learning, and ask whether you are satisfied or need dispute support.
+            </p>
+          </div>
+          <span class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-sky-50 text-sky-800 border border-sky-200 shrink-0">
+            Post-Discharge
+          </span>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">Is Discharge Complete & How Is Patient Doing?</label>
+            <input type="text" id="s3-recovery-status"
+              placeholder="e.g., Discharged Dec 10; resting at home, mild fatigue, vitals normal"
+              class="w-full px-3 py-2 rounded-lg border border-slate-300" />
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">Are You Satisfied With the Claim Settlement?</label>
+            <select id="s3-satisfaction" onchange="handleSatisfactionChange()"
+              class="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white font-semibold">
+              <option value="unsure">Select status...</option>
+              <option value="yes">Yes — Satisfied with claim settlement</option>
+              <option value="no">No — Short-settled / Rejected / Need Dispute Help</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Full & Final Claim Letter Upload / Paste for Model Learning -->
+        <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <label class="text-xs font-bold uppercase tracking-wider text-slate-700">
+              Full & Final (FnF) Claim Settlement Letter (For Model Learning)
+            </label>
+            <label class="text-xs font-semibold text-care-700 hover:underline cursor-pointer">
+              <span>Upload FnF File (.txt/.md/.json)</span>
+              <input type="file" accept=".txt,.md,.json,.csv" class="hidden" onchange="loadTextIntoField(event, 's3-fnf-letter')" />
+            </label>
+          </div>
+          <textarea id="s3-fnf-letter" rows="3"
+            placeholder="Paste or upload the Full & Final settlement letter / approved amount breakdown here so our model learns settlement patterns..."
+            class="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white text-xs"></textarea>
+        </div>
+
+        <!-- Branching Outcome Actions -->
+        <div class="flex flex-wrap items-center justify-between gap-3 pt-2">
+          <button onclick="completeSatisfiedFlow()"
+            class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-semibold transition">
+            Save FnF & Close on Good Note
+          </button>
+
+          <button onclick="initiateDisputeFlow()"
+            class="px-4 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs sm:text-sm font-semibold transition flex items-center gap-1.5">
+            <span>I Need Help With a Dispute → Stage 4</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- STAGE 4: DISPUTE TRAIL, REGULATOR/OMBUDSMAN & ADVISOR HANDOFF -->
+      <section id="stage-panel-4" class="hidden bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-xs space-y-5">
+        <div class="flex items-start justify-between gap-3 border-b border-slate-100 pb-4">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-rose-700">Stage 4 • Dispute Trail, Regulator & Advisor Handoff</span>
+            <h2 class="text-lg font-bold text-slate-900 mt-0.5">Rejection Evidence, Ombudsman Window & Specialist Advisors</h2>
+            <p class="text-xs text-slate-600 mt-1">
+              Add your claim rejection letter, insurer email threads, and regulatory filings to the case knowledge base, track filing windows, or hand off to a Claim Settlement Advisor.
+            </p>
+          </div>
+          <span id="dispute-window-badge" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-amber-100 text-amber-900 shrink-0">
+            Filing Window Active
+          </span>
+        </div>
+
+        <!-- Add Rejection Letter / Email Thread / Regulatory Filing to Trail -->
+        <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-700">Append Dispute Evidence to Knowledge Base</h3>
+            <label class="text-xs font-semibold text-care-700 hover:underline cursor-pointer">
+              <span>Attach Document (.txt/.md)</span>
+              <input type="file" accept=".txt,.md,.csv,.json" class="hidden" onchange="loadTextIntoField(event, 'dispute-doc-content')" />
+            </label>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
+            <select id="dispute-doc-type" class="px-3 py-2 rounded-lg border border-slate-300 bg-white font-medium">
+              <option value="Claim Rejection Letter">Claim Rejection / Repudiation Letter</option>
+              <option value="Insurer / TPA Email Thread">Insurer / TPA Email Conversation</option>
+              <option value="Regulatory / Ombudsman Submission">Submitted to Regulator / Ombudsman</option>
+            </select>
+            <input type="text" id="dispute-doc-title" placeholder="Document title or reference # (e.g., Rejection Mail Dec 8)"
+              class="px-3 py-2 rounded-lg border border-slate-300 bg-white" />
+          </div>
+          <textarea id="dispute-doc-content" rows="3"
+            placeholder="Paste claim rejection reason, email thread excerpts, or regulatory submission summary..."
+            class="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white text-xs"></textarea>
+          <button onclick="addDisputeEvidence()"
+            class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold transition">
+            Add to Systematic Dispute Trail
+          </button>
+        </div>
+
+        <!-- Ombudsman / Regulatory Guidance & Gentle Reminder -->
+        <div class="p-4 rounded-xl bg-amber-50/80 border border-amber-200 space-y-2">
+          <div class="flex items-center justify-between">
+            <h3 class="text-sm font-bold text-amber-950">Ombudsman & Regulatory Filing Guidance</h3>
+            <button onclick="sendGentleWindowReminder()"
+              class="px-2.5 py-1 rounded-lg bg-amber-200/80 hover:bg-amber-300 text-amber-950 text-[11px] font-bold transition">
+              Send Gentle Window Reminder
+            </button>
+          </div>
+          <p id="regulator-guidance-text" class="text-xs text-amber-900 leading-relaxed">
+            1) Escalate first to the Insurer's Grievance Redressal Officer (GRO) and log the GRO reference ID. 2) If unresolved or rejected, file on IRDAI Bima Bharosa or approach the Insurance Ombudsman (typically within 1 year of final rejection, or after 30 days of no response). 3) Upload copies of every document submitted to the regulator into your trail above.
+          </p>
+        </div>
+
+        <!-- Claim Settlement Advisor Toggle & Ready-Made Email Generator -->
+        <div class="p-4 rounded-xl bg-care-50 border border-care-200 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="text-sm font-bold text-care-950">Need a Specialist Claim Settlement Advisor?</h3>
+              <p class="text-xs text-care-800">Redirect/handoff to specialized advisors (e.g., Insurance Samadhan or online claim dispute specialists) with an auto-referenced email draft.</p>
+            </div>
+            <label class="inline-flex items-center gap-2 cursor-pointer text-xs font-bold text-care-900">
+              <input type="checkbox" id="need-advisor-toggle" checked onchange="renderAdvisorHandoff()"
+                class="rounded border-care-600 text-care-700 focus:ring-care-600" />
+              <span>Engage Specialist Advisor</span>
+            </label>
+          </div>
+
+          <div id="advisor-handoff-box" class="space-y-2.5 pt-2 border-t border-care-200/80">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
+              <div>
+                <label class="block font-semibold text-slate-700 mb-1">Advisor / Dispute Provider</label>
+                <select id="advisor-provider-select" onchange="renderAdvisorHandoff()"
+                  class="w-full px-2.5 py-2 rounded-lg border border-slate-300 bg-white">
+                  <option value="Insurance Samadhan (support@insurancesamadhan.com)">Insurance Samadhan (support@insurancesamadhan.com)</option>
+                  <option value="Beshak Claim Support Desk (claims@beshak.org)">Beshak Claim Support Desk (claims@beshak.org)</option>
+                  <option value="Independent Health Claim Ombudsman Advocate (disputes@claimshield.example)">Independent Claim Dispute Specialist</option>
+                </select>
+              </div>
+              <div>
+                <label class="block font-semibold text-slate-700 mb-1">Ready-Made Recipient Email</label>
+                <input type="text" id="advisor-email-to" readonly
+                  class="w-full px-2.5 py-2 rounded-lg border border-slate-200 bg-white font-mono text-xs text-slate-700" />
+              </div>
+            </div>
+
+            <div>
+              <label class="block font-semibold text-slate-700 text-xs mb-1">Ready-to-Send Handoff Email (References Attached Trail Docs)</label>
+              <textarea id="advisor-email-draft" rows="6"
+                class="w-full p-3 rounded-xl border border-slate-300 bg-white font-mono text-[11px] text-slate-800"></textarea>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <button onclick="copyAdvisorEmail()"
+                class="px-3.5 py-2 rounded-xl bg-care-700 hover:bg-care-800 text-white text-xs font-semibold transition">
+                Copy Ready-Made Email
+              </button>
+              <button onclick="goToStage(5)"
+                class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold transition">
+                Track Advisor & Final Verdict → Stage 5
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- STAGE 5: PERIODIC ADVISOR TRACKING, VERDICT & INSURER INSIGHTS -->
+      <section id="stage-panel-5" class="hidden bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-xs space-y-5">
+        <div class="flex items-start justify-between gap-3 border-b border-slate-100 pb-4">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-care-700">Stage 5 • Advisor Tracking, Verdict & Model Learning</span>
+            <h2 class="text-lg font-bold text-slate-900 mt-0.5">Periodic Advisor Check-Ins & Final Verdict Capture</h2>
+            <p class="text-xs text-slate-600 mt-1">
+              Track how the advisor is performing until the case closes, upload the final verdict/order, and feed anonymized friction insights back to improve claim & insurer workflows.
+            </p>
+          </div>
+          <span id="case-closure-badge" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-100 text-slate-800 shrink-0">
+            In Progress
+          </span>
+        </div>
+
+        <!-- Periodic Advisor Performance Check-In -->
+        <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-700">Periodic Advisor Performance Check-In</h3>
+            <button onclick="runPeriodicAdvisorCheck()"
+              class="px-3 py-1.5 rounded-lg bg-care-700 hover:bg-care-800 text-white text-xs font-semibold transition">
+              Send Periodic Advisor Check-In
+            </button>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
+            <select id="advisor-status-select" class="px-2.5 py-2 rounded-lg border border-slate-300 bg-white">
+              <option value="Drafting & filing complaint with insurer/Ombudsman">Drafting & filing complaint</option>
+              <option value="Hearing scheduled / insurer response awaited">Hearing / insurer response awaited</option>
+              <option value="Settlement offer received — reviewing">Settlement offer received</option>
+              <option value="Responsive & proactive">Responsive & proactive</option>
+              <option value="Delayed update — needs nudge">Delayed update — needs nudge</option>
+            </select>
+            <input type="text" id="advisor-note-input" placeholder="Advisor update note or hearing date..."
+              class="sm:col-span-2 px-3 py-2 rounded-lg border border-slate-300 bg-white" />
+          </div>
+        </div>
+
+        <!-- Final Verdict Upload & Case Closure -->
+        <div class="p-4 rounded-xl border border-slate-200 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h3 class="text-sm font-bold text-slate-900">Case Closure & Final Verdict / Outcome Upload</h3>
+            <label class="text-xs font-semibold text-care-700 hover:underline cursor-pointer">
+              <span>Upload Verdict Document (.txt/.md/.json)</span>
+              <input type="file" accept=".txt,.md,.json,.csv" class="hidden" onchange="loadTextIntoField(event, 'verdict-summary-input')" />
+            </label>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
+            <div>
+              <label class="block font-semibold text-slate-700 mb-1">Final Outcome</label>
+              <select id="verdict-outcome-select" class="w-full px-2.5 py-2 rounded-lg border border-slate-300 bg-white font-semibold">
+                <option value="Won in Full (100% Claim / Award Settled)">Won in Full (100% Claim / Award Settled)</option>
+                <option value="Partial Settlement / Compromise">Partial Settlement / Compromise</option>
+                <option value="Upheld in Favor of Insurer">Upheld in Favor of Insurer</option>
+              </select>
+            </div>
+            <div>
+              <label class="block font-semibold text-slate-700 mb-1">Recovered / Settled Amount</label>
+              <input type="text" id="verdict-amount-input" placeholder="e.g., ₹3,40,000 settled with interest"
+                class="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white" />
+            </div>
+          </div>
+
+          <textarea id="verdict-summary-input" rows="3"
+            placeholder="Paste Ombudsman award / settlement order / verdict details for model learning and insurer friction insights..."
+            class="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs"></textarea>
+
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <button onclick="recordFinalVerdictAndLearn()"
+              class="px-4 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs sm:text-sm font-semibold transition">
+              Record Verdict, Close Case & Update Model Insights
+            </button>
+            <button onclick="toggleInsightsDrawer()"
+              class="px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-semibold transition">
+              View Insurer Insights Dashboard →
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- CASE KNOWLEDGE BASE & EVIDENCE TRAIL CARD -->
+      <section class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-xs space-y-3">
+        <div class="flex items-center justify-between">
+          <div>
+            <h3 class="text-sm font-bold text-slate-900">Case Knowledge Base & Evidence Trail</h3>
+            <p class="text-xs text-slate-500">Systematic record of policy terms, TPA responses, rejection letters, email threads, and verdicts used by the AI.</p>
+          </div>
+          <span id="evidence-count-badge" class="px-2.5 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-700">
+            0 Items
+          </span>
+        </div>
+        <div id="evidence-trail-list" class="space-y-2.5 max-h-64 overflow-y-auto pr-1">
+        </div>
+      </section>
+
+    </div>
+
+    <!-- RIGHT COLUMN (5 COLS): SCOPED GEMINI AI ASSISTANT + LIVE MARKDOWN TRAIL -->
+    <div class="lg:col-span-5 space-y-6">
+
+      <!-- SCOPED GEMINI POLICY & DISPUTE ASSISTANT -->
+      <section class="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs flex flex-col h-[460px]">
+        <div class="pb-3 border-b border-slate-100 flex items-center justify-between gap-2">
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+              <h2 class="text-sm font-bold text-slate-900">Compassionate Policy & Dispute AI</h2>
+            </div>
+            <p class="text-[11px] text-slate-500 mt-0.5">
+              Grounded strictly in <span id="ai-kb-case-label" class="font-semibold text-care-800">this case's</span> policy, prospectus & evidence trail.
+            </p>
+          </div>
+        </div>
+
+        <!-- Chat Messages -->
+        <div id="chat-messages-box" class="flex-1 overflow-y-auto py-3 space-y-3 text-xs sm:text-sm">
+        </div>
+
+        <!-- Quick Prompts -->
+        <div class="flex flex-wrap gap-1.5 py-2 border-t border-slate-100">
+          <button onclick="sendQuickPrompt('What do my policy document and prospectus say about inclusions, room rent limits, and exclusions?')"
+            class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-care-50 text-slate-700 hover:text-care-800 text-[11px] font-medium transition">
+            Check inclusions & exclusions
+          </button>
+          <button onclick="sendQuickPrompt('How should I respond to the TPA / insurer right now and stay calm?')"
+            class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-care-50 text-slate-700 hover:text-care-800 text-[11px] font-medium transition">
+            TPA response & stress help
+          </button>
+          <button onclick="sendQuickPrompt('Summarize my dispute trail and next steps for Ombudsman or an advisor.')"
+            class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-care-50 text-slate-700 hover:text-care-800 text-[11px] font-medium transition">
+            Dispute & Ombudsman summary
+          </button>
+        </div>
+
+        <!-- Chat Input -->
+        <form onsubmit="handleChatSubmit(event)" class="pt-2 flex gap-2">
+          <input type="text" id="chat-input" placeholder="Ask about your policy, TPA reply, or dispute steps..."
+            class="flex-1 px-3 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-care-600" />
+          <button type="submit"
+            class="px-4 py-2 rounded-xl bg-care-700 hover:bg-care-800 text-white text-xs font-semibold transition">
+            Send
+          </button>
+        </form>
+      </section>
+
+      <!-- LIVE MARKDOWN CONVERSATION & CASE TRAIL (FIRESTORE STORED) -->
+      <section class="bg-slate-900 text-slate-100 rounded-2xl p-5 shadow-xs space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <h3 class="text-sm font-bold text-white">Markdown Case Trail</h3>
+            <p class="text-[11px] text-slate-400">Stored in Markdown format in Firestore (with local fallback)</p>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <button onclick="copyMarkdownTrail()"
+              class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-teal-200 transition">
+              Copy .md
+            </button>
+            <button onclick="downloadMarkdownTrail()"
+              class="px-2.5 py-1.5 rounded-lg bg-care-700 hover:bg-care-600 text-xs font-semibold text-white transition">
+              Download .md
+            </button>
+          </div>
+        </div>
+        <pre id="markdown-trail-viewer" class="bg-slate-950 border border-slate-800 rounded-xl p-3.5 text-[11px] font-mono text-teal-200 max-h-64 overflow-y-auto whitespace-pre-wrap leading-relaxed"></pre>
+      </section>
+
+    </div>
+  </main>
+
+  <!-- INSURER FRICTION & STREAMLINING INSIGHTS DRAWER / MODAL -->
+  <div id="insights-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-3xl w-full max-h-[90vh] overflow-y-auto p-6 shadow-2xl border border-slate-200 space-y-5">
+      <div class="flex items-start justify-between gap-4 border-b border-slate-100 pb-4">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-care-700">B2B Insurer Intelligence & Model Learning</span>
+          <h3 class="text-xl font-bold text-slate-900 mt-0.5">Insurer Process Friction & Settlement Insights</h3>
+          <p class="text-xs text-slate-600 mt-1">
+            Aggregated from full-and-final letters, rejection trails, advisor check-ins, and final verdicts to help insurers streamline underwriting, TPA communication, and claim approvals.
+          </p>
+        </div>
+        <button onclick="toggleInsightsDrawer()" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100">✕</button>
+      </div>
+
+      <div id="insights-metrics-grid" class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+      </div>
+
+      <div class="space-y-2.5">
+        <h4 class="text-xs font-bold uppercase tracking-wider text-slate-600">Actionable Streamlining Recommendations for Insurers</h4>
+        <div id="insights-recommendations-list" class="space-y-2.5 text-xs">
+        </div>
+      </div>
+
+      <div class="flex justify-end">
+        <button onclick="toggleInsightsDrawer()"
+          class="px-4 py-2 rounded-xl bg-care-700 hover:bg-care-800 text-white text-xs font-semibold">
+          Close Insights
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- NEW CASE MODAL -->
+  <div id="new-case-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-xl w-full max-h-[90vh] overflow-y-auto p-6 shadow-2xl border border-slate-200 space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <h3 class="text-lg font-bold text-slate-900">Start New Hospital Admission & Claim Case</h3>
+        <button onclick="closeNewCaseModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700">✕</button>
+      </div>
+      <form onsubmit="createNewCase(event)" class="space-y-3 text-xs">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">Patient / Caregiver Name</label>
+            <input type="text" id="nc-patient" required placeholder="e.g., Ananya Nair" class="w-full px-3 py-2 rounded-lg border border-slate-300" />
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">Hospital & City</label>
+            <input type="text" id="nc-hospital" required placeholder="e.g., Kokilaben Hospital, Mumbai" class="w-full px-3 py-2 rounded-lg border border-slate-300" />
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">Insurer & Claim ID</label>
+            <input type="text" id="nc-claim" required placeholder="e.g., ICICI Lombard — CLM-90412" class="w-full px-3 py-2 rounded-lg border border-slate-300" />
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">TPA Helpline / Email</label>
+            <input type="text" id="nc-tpa" required placeholder="e.g., 1800-266-7780 / claims@tpa.example" class="w-full px-3 py-2 rounded-lg border border-slate-300" />
+          </div>
+        </div>
+        <div>
+          <label class="block font-semibold text-slate-700 mb-1">Policy Document Summary (Enrollment)</label>
+          <textarea id="nc-policy" rows="2" required placeholder="Sum insured, policy number, waiting periods, cashless rules..." class="w-full px-3 py-2 rounded-lg border border-slate-300"></textarea>
+        </div>
+        <div>
+          <label class="block font-semibold text-slate-700 mb-1">Policy Prospectus (Inclusions & Exclusions)</label>
+          <textarea id="nc-prospectus" rows="2" required placeholder="Room rent cap, modern treatments, consumables rider, exclusions..." class="w-full px-3 py-2 rounded-lg border border-slate-300"></textarea>
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeNewCaseModal()" class="px-4 py-2 rounded-xl border border-slate-300 font-semibold">Cancel</button>
+          <button type="submit" class="px-4 py-2 rounded-xl bg-care-700 hover:bg-care-800 text-white font-semibold">Create Case & Start Stage 1</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- AI & FIRESTORE CONFIG MODAL -->
+  <div id="settings-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl border border-slate-200 space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <h3 class="text-lg font-bold text-slate-900">Gemini AI & Firebase Firestore Settings</h3>
+        <button onclick="closeSettingsModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700">✕</button>
+      </div>
+      <div class="space-y-3 text-xs">
+        <div>
+          <label class="block font-semibold text-slate-700 mb-1">Gemini API Key (Optional — uses smart scoped fallback if blank)</label>
+          <input type="password" id="cfg-gemini-key" placeholder="AIza..." class="w-full px-3 py-2 rounded-lg border border-slate-300 font-mono" />
+        </div>
+        <div>
+          <label class="block font-semibold text-slate-700 mb-1">Firebase Config JSON (Optional for cloud Firestore sync)</label>
+          <textarea id="cfg-firebase-json" rows="4" placeholder='{"apiKey":"...","authDomain":"...","projectId":"..."}' class="w-full px-3 py-2 rounded-lg border border-slate-300 font-mono"></textarea>
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button onclick="closeSettingsModal()" class="px-4 py-2 rounded-xl border border-slate-300 font-semibold">Cancel</button>
+          <button onclick="saveRuntimeConfig()" class="px-4 py-2 rounded-xl bg-care-700 hover:bg-care-800 text-white font-semibold">Save & Connect</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden bg-slate-900 text-white text-xs font-medium px-4 py-3 rounded-xl shadow-lg border border-slate-700 flex items-center gap-2">
+    <span class="w-2 h-2 rounded-full bg-teal-400"></span>
+    <span id="toast-msg">Saved</span>
+  </div>
+
+  <script type="module">
+    // Optional Firebase SDK imports (initialized dynamically if user provides firebaseConfig JSON)
+    let firebaseModule = null;
+    let firestoreModule = null;
+    try {
+      firebaseModule = await import('https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js');
+      firestoreModule = await import('https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js');
+    } catch (_) {
+      // Offline / restricted environment fallback
+    }
+
+    // =========================================================================
+    // INITIAL SEED CASES (STAGE 1-3 ACTIVE CASE + STAGE 4-5 DISPUTE/ADVISOR CASE)
+    // =========================================================================
+    const INITIAL_CASES = [
+      {
+        id: 'case-101',
+        title: 'Rohan Kulkarni — Acute Appendicitis & TPA Pre-Auth Check',
+        patientName: 'Rohan Kulkarni',
+        hospital: 'Lilavati Hospital, Bandra West, Mumbai',
+        insurer: 'Star Health Comprehensive',
+        claimId: 'SH-CLM-2026-4419',
+        stage: 1,
+        stressLevel: 'Moderate',
+        healthStatus: 'Admitted — recovering smoothly post-laparoscopy',
+        dischargeStatus: 'Discharge planned within 24 hrs',
+        satisfaction: 'unsure',
+        fnfLetter: '',
+        policyDoc: 'Policy #SH/8829104 • Sum Insured ₹10,00,000 • Cashless pre-authorization registered on admission day. Continuous renewal for 3 years.',
+        prospectusDoc: 'Inclusions: Inpatient hospitalization >24 hrs, laparoscopic surgery, surgeon & OT charges, pre/post hospitalisation (60/90 days). Exclusions/Limits: Single private AC room covered up to actuals on ₹10L plan; non-medical consumables subject to rider.',
+        tpaContacts: {
+          deskId: 'Medi Assist TPA • Pre-Auth Desk #MA-908',
+          phone: '1800-425-9449 / 022-6784-3000',
+          email: 'cashless.escalation@mediassist.example.in'
+        },
+        evidenceTrail: [
+          {
+            id: 'ev-1',
+            type: 'Policy & Prospectus (Enrollment)',
+            title: 'Enrollment Policy #SH/8829104 & Prospectus',
+            summary: '₹10L SI, cashless registered, single private room & laparoscopic surgery covered.',
+            timestamp: 'Dec 13, 2026 • 09:15 AM'
+          }
+        ],
+        messages: [
+          {
+            sender: 'ai',
+            text: 'Hello Rohan & family. I am your CarePulse & ClaimShield companion. I see your claim SH-CLM-2026-4419 is registered at Lilavati Hospital and your enrollment policy + prospectus are loaded. How are you feeling right now, and is discharge being discussed yet?'
+          },
+          {
+            sender: 'user',
+            text: 'Claim is registered. Pain is manageable today, doctor mentioned possible discharge tomorrow, slightly worried if TPA will approve full final bill.'
+          },
+          {
+            sender: 'ai',
+            text: 'It is completely natural to feel a little anxious around final settlement. Based on your enrollment policy and prospectus, inpatient laparoscopic care is covered under your ₹10,00,000 sum insured. Whenever you are ready, we can check TPA contact details in Stage 2 and see what they say.'
+          }
+        ],
+        advisor: {
+          engaged: false,
+          provider: 'Insurance Samadhan (support@insurancesamadhan.com)',
+          status: 'Not needed yet',
+          updates: []
+        },
+        verdict: {
+          outcome: '',
+          amount: '',
+          summary: ''
+        }
+      },
+      {
+        id: 'case-102',
+        title: 'Priya Nair — Partial Claim Rejection, Ombudsman & Advisor Handoff',
+        patientName: 'Priya Nair',
+        hospital: 'Jupiter Hospital, Thane / Mumbai',
+        insurer: 'Niva Bupa Health Insurance',
+        claimId: 'NB-CLM-2026-7782',
+        stage: 4,
+        stressLevel: 'High Stress',
+        healthStatus: 'Discharged — recovering well at home',
+        dischargeStatus: 'Discharged 4 days ago',
+        satisfaction: 'no',
+        fnfLetter: 'Final settlement offer of ₹1,15,000 issued against ₹3,65,000 hospital bill citing "proportionate deduction & non-payable implant/consumable charges".',
+        policyDoc: 'Policy #NB/5501928 • Sum Insured ₹7,50,000 • No room rent sub-limit clause stated on policy schedule.',
+        prospectusDoc: 'Prospectus states: Comprehensive hospitalization & modern surgical procedures covered; no fixed room cap unless specified in schedule; grievance window 15 days at insurer GRO and Ombudsman escalation available.',
+        tpaContacts: {
+          deskId: 'Niva Bupa Claims & Grievance Desk #NB-GRV-12',
+          phone: '1860-300-8888',
+          email: 'gro.claims@nivabupa.example.in'
+        },
+        evidenceTrail: [
+          {
+            id: 'ev-201',
+            type: 'Policy & Prospectus (Enrollment)',
+            title: 'Policy #NB/5501928 & Prospectus',
+            summary: '₹7.5L SI; no room rent sub-limit on policy schedule.',
+            timestamp: 'Dec 08, 2026 • 11:00 AM'
+          },
+          {
+            id: 'ev-202',
+            type: 'Claim Rejection Letter',
+            title: 'Partial Repudiation Notice — ₹2,50,000 Deducted',
+            summary: 'Deducted ₹2,50,000 citing proportionate room deduction & surgical consumables.',
+            timestamp: 'Dec 11, 2026 • 04:20 PM'
+          },
+          {
+            id: 'ev-203',
+            type: 'Insurer / TPA Email Thread',
+            title: 'Email Reply from TPA Desk (Ref #TP-4410)',
+            summary: 'TPA stated "standard deduction applied" without quoting schedule clause.',
+            timestamp: 'Dec 12, 2026 • 02:10 PM'
+          }
+        ],
+        messages: [
+          {
+            sender: 'ai',
+            text: 'I am sorry you are facing a ₹2,50,000 deduction after discharge, Priya. I have added your rejection notice and TPA email thread to your case knowledge base so we can prepare a clear Ombudsman / regulatory filing or hand off to a Claim Settlement Advisor.'
+          }
+        ],
+        advisor: {
+          engaged: true,
+          provider: 'Insurance Samadhan (support@insurancesamadhan.com)',
+          status: 'Dossier prepared for advisor handoff',
+          updates: [
+            {
+              timestamp: 'Dec 13, 2026 • 11:30 AM',
+              status: 'Drafting & filing complaint with insurer/Ombudsman',
+              note: 'Reviewed rejection letter + TPA email thread; preparing GRO & Ombudsman filing.'
+            }
+          ]
+        },
+        verdict: {
+          outcome: '',
+          amount: '',
+          summary: ''
+        }
+      }
+    ];
+
+    // =========================================================================
+    // STATE & RUNTIME CONFIG
+    // =========================================================================
+    const appState = {
+      cases: JSON.parse(JSON.stringify(INITIAL_CASES)),
+      activeCaseId: INITIAL_CASES[0].id,
+      geminiApiKey: '',
+      firebaseConfig: null,
+      firestoreDb: null,
+      insurerInsights: [
+        {
+          id: 'ins-1',
+          insurerPattern: 'Proportionate Deductions Without Schedule Caps',
+          impact: 'High Dispute Driver (42% of short-settlement trails)',
+          recommendation: 'Surface explicit room-rent / proportionate deduction rules upfront on digital pre-auth approvals and align TPA deductions strictly with policy schedule endorsements.'
+        },
+        {
+          id: 'ins-2',
+          insurerPattern: 'Delayed Pre-Auth & Discharge Settlement Clarity',
+          impact: 'Peak Caregiver Stress in Stages 1–2',
+          recommendation: 'Send structured milestone SMS/portal updates at admission, pre-auth approval, and discharge billing to cut anxious repeat calls to TPA helplines.'
+        },
+        {
+          id: 'ins-3',
+          insurerPattern: 'Generic Rejection Wording Driving Ombudsman Escalations',
+          impact: 'Increases Ombudsman & Advisor Escalation Volume',
+          recommendation: 'Provide itemized clause citations and a one-click missing-document checklist at first query so valid claims resolve before external escalation.'
+        }
+      ]
+    };
+
+    let firestoreEnabled = false;
+
+    // Expose functions to window for inline event handlers
+    window.selectCase = selectCase;
+    window.goToStage = goToStage;
+    window.updateCaseKnowledgeBase = updateCaseKnowledgeBase;
+    window.sendPeriodicCheckIn = sendPeriodicCheckIn;
+    window.submitCaregiverUpdate = submitCaregiverUpdate;
+    window.syncStressBadge = syncStressBadge;
+    window.saveTpaContacts = saveTpaContacts;
+    window.logTpaResponse = logTpaResponse;
+    window.handleSatisfactionChange = handleSatisfactionChange;
+    window.loadTextIntoField = loadTextIntoField;
+    window.completeSatisfiedFlow = completeSatisfiedFlow;
+    window.initiateDisputeFlow = initiateDisputeFlow;
+    window.addDisputeEvidence = addDisputeEvidence;
+    window.sendGentleWindowReminder = sendGentleWindowReminder;
+    window.renderAdvisorHandoff = renderAdvisorHandoff;
+    window.copyAdvisorEmail = copyAdvisorEmail;
+    window.runPeriodicAdvisorCheck = runPeriodicAdvisorCheck;
+    window.recordFinalVerdictAndLearn = recordFinalVerdictAndLearn;
+    window.handleChatSubmit = handleChatSubmit;
+    window.sendQuickPrompt = sendQuickPrompt;
+    window.copyMarkdownTrail = copyMarkdownTrail;
+    window.downloadMarkdownTrail = downloadMarkdownTrail;
+    window.toggleInsightsDrawer = toggleInsightsDrawer;
+    window.openNewCaseModal = openNewCaseModal;
+    window.closeNewCaseModal = closeNewCaseModal;
+    window.createNewCase = createNewCase;
+    window.openSettingsModal = openSettingsModal;
+    window.closeSettingsModal = closeSettingsModal;
+    window.saveRuntimeConfig = saveRuntimeConfig;
+
+    function getActiveCase() {
+      return appState.cases.find(c => c.id === appState.activeCaseId) || appState.cases[0];
+    }
+
+    function selectCase(caseId) {
+      appState.activeCaseId = caseId;
+      renderAll();
+    }
+
+    function goToStage(stageNum) {
+      const c = getActiveCase();
+      c.stage = stageNum;
+      appendMarkdownEntry(c, `Stage Transition`, `Moved to **Stage ${stageNum}** in CarePulse & ClaimShield workflow.`);
+      persistCase(c);
+      renderAll();
+    }
+
+    function syncStressBadge() {
+      const c = getActiveCase();
+      const val = document.getElementById('checkin-stress').value;
+      c.stressLevel = val;
+      document.getElementById('case-stress-badge').textContent = `Stress: ${val}`;
+      persistCase(c);
+    }
+
+    function updateCaseKnowledgeBase() {
+      const c = getActiveCase();
+      c.policyDoc = document.getElementById('s1-policy-doc').value.trim();
+      c.prospectusDoc = document.getElementById('s1-prospectus-doc').value.trim();
+      persistCase(c);
+      renderMarkdownTrail(c);
+      showToast('Updated policy & prospectus knowledge base for this case');
+    }
+
+    function sendPeriodicCheckIn() {
+      const c = getActiveCase();
+      const checkInMsg = `Periodic Health & Discharge Check-In: Hi ${c.patientName.split(' ')[0]}, checking in calmly—how is your health today, is discharge progressing smoothly, and are you or your caregiver facing any claim or hospital issues?`;
+      c.messages.push({ sender: 'ai', text: checkInMsg });
+      appendMarkdownEntry(c, 'Periodic AI Check-In', checkInMsg);
+      persistCase(c);
+      renderChat(c);
+      renderMarkdownTrail(c);
+      showToast('Periodic check-in sent & recorded in Markdown trail');
+    }
+
+    function submitCaregiverUpdate() {
+      const c = getActiveCase();
+      const health = document.getElementById('checkin-health').value;
+      const discharge = document.getElementById('checkin-discharge').value;
+      const stress = document.getElementById('checkin-stress').value;
+      const issue = document.getElementById('checkin-issue-input').value.trim() || 'No extra issue noted.';
+
+      c.healthStatus = health;
+      c.dischargeStatus = discharge;
+      c.stressLevel = stress;
+
+      const userLine = `Health: ${health} | Discharge: ${discharge} | Stress: ${stress} | Note: ${issue}`;
+      c.messages.push({ sender: 'user', text: userLine });
+
+      const reply = stress === 'High Stress'
+        ? `I hear how stressful this feels right now. Let's move to Stage 2 where I've pulled your TPA & insurer contacts (${c.tpaContacts.phone} / ${c.tpaContacts.email}) and can check your policy prospectus rules together.`
+        : `Thank you for sharing that update. I've logged your health status ("${health}") and discharge progress ("${discharge}") into your case trail. Whenever you want to verify TPA details or discharge settlement, I'm right here.`;
+
+      c.messages.push({ sender: 'ai', text: reply });
+      appendMarkdownEntry(c, 'Caregiver / Patient Update', userLine);
+      appendMarkdownEntry(c, 'Companion Response', reply);
+
+      document.getElementById('checkin-issue-input').value = '';
+      persistCase(c);
+      renderAll();
+      showToast('Caregiver check-in saved to Markdown trail');
+    }
+
+    function saveTpaContacts() {
+      const c = getActiveCase();
+      c.tpaContacts.deskId = document.getElementById('tpa-desk-id').value.trim();
+      c.tpaContacts.phone = document.getElementById('tpa-phone').value.trim();
+      c.tpaContacts.email = document.getElementById('tpa-email').value.trim();
+      persistCase(c);
+      showToast('TPA & insurer contacts updated');
+    }
+
+    function logTpaResponse() {
+      const c = getActiveCase();
+      const tpaText = document.getElementById('tpa-response-input').value.trim();
+      if (!tpaText) {
+        showToast('Please enter what the TPA or insurer told you first');
+        return;
+      }
+
+      c.evidenceTrail.push({
+        id: 'ev-' + Date.now(),
+        type: 'TPA / Insurer Response',
+        title: `TPA Statement (${c.tpaContacts.deskId || c.insurer})`,
+        summary: tpaText,
+        timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+      });
+
+      const userMsg = `TPA / Insurer said: "${tpaText}"`;
+      c.messages.push({ sender: 'user', text: userMsg });
+
+      const aiGuidance = generateScopedPolicyReply(
+        `The TPA/insurer stated: "${tpaText}". Check our policy and prospectus and guide me on what to ask or verify next.`
+      );
+      c.messages.push({ sender: 'ai', text: aiGuidance });
+
+      appendMarkdownEntry(c, 'TPA / Insurer Check-In', userMsg);
+      appendMarkdownEntry(c, 'Scoped Policy Guidance', aiGuidance);
+
+      document.getElementById('tpa-response-input').value = '';
+      persistCase(c);
+      renderAll();
+      showToast('TPA update saved to knowledge base & trail');
+    }
+
+    function handleSatisfactionChange() {
+      const c = getActiveCase();
+      c.satisfaction = document.getElementById('s3-satisfaction').value;
+      persistCase(c);
+    }
+
+    function completeSatisfiedFlow() {
+      const c = getActiveCase();
+      const recovery = document.getElementById('s3-recovery-status').value.trim() || c.healthStatus;
+      const fnf = document.getElementById('s3-fnf-letter').value.trim();
+      c.healthStatus = recovery;
+      c.satisfaction = 'yes';
+      c.fnfLetter = fnf;
+
+      if (fnf) {
+        c.evidenceTrail.push({
+          id: 'ev-fnf-' + Date.now(),
+          type: 'Full & Final (FnF) Settlement Letter',
+          title: `FnF Letter — ${c.claimId}`,
+          summary: fnf,
+          timestamp: 'Recorded at Discharge Satisfaction Check'
+        });
+        appState.insurerInsights.unshift({
+          id: 'ins-' + Date.now(),
+          insurerPattern: `Satisfied FnF Pattern — ${c.insurer}`,
+          impact: 'Positive Benchmark for Model Learning',
+          recommendation: `Captured FnF settlement structure (${fnf.slice(0, 90)}...) as a clean settlement reference.`
+        });
+      }
+
+      const closingNote = `Glad to hear discharge and recovery are going well! We've recorded your satisfaction and Full & Final claim details for model learning. Ending on a positive note—and remember, if any dispute or deduction ever comes up later, we can jump right into Stage 4.`;
+      c.messages.push({ sender: 'ai', text: closingNote });
+      appendMarkdownEntry(c, 'Stage 3 — Satisfied & FnF Recorded', `Recovery: ${recovery}. FnF stored: ${fnf ? 'Yes' : 'Not attached'}.`);
+
+      persistCase(c);
+      renderAll();
+      showToast('Case marked satisfied & FnF recorded for model learning');
+    }
+
+    function initiateDisputeFlow() {
+      const c = getActiveCase();
+      const recovery = document.getElementById('s3-recovery-status').value.trim() || c.healthStatus;
+      const fnf = document.getElementById('s3-fnf-letter').value.trim();
+      c.healthStatus = recovery;
+      c.satisfaction = 'no';
+      if (fnf) c.fnfLetter = fnf;
+      c.stage = 4;
+
+      const msg = `I am not fully satisfied with the claim outcome and need help with a dispute.`;
+      const reply = `I'm here with you to handle this step by step. In Stage 4, add your claim rejection letter, insurer email threads, and regulatory filings to your knowledge base—and choose whether to file with the Ombudsman/regulator or hand off to a Claim Settlement Advisor.`;
+      c.messages.push({ sender: 'user', text: msg });
+      c.messages.push({ sender: 'ai', text: reply });
+
+      appendMarkdownEntry(c, 'Dispute Initiated', `Moved to Stage 4 dispute workflow. Recovery note: ${recovery}`);
+      persistCase(c);
+      renderAll();
+      showToast('Moved to Stage 4: Dispute Trail & Advisor Handoff');
+    }
+
+    function addDisputeEvidence() {
+      const c = getActiveCase();
+      const docType = document.getElementById('dispute-doc-type').value;
+      const title = document.getElementById('dispute-doc-title').value.trim() || `${docType} — ${c.claimId}`;
+      const content = document.getElementById('dispute-doc-content').value.trim();
+      if (!content) {
+        showToast('Please paste or upload document details first');
+        return;
+      }
+
+      c.evidenceTrail.push({
+        id: 'ev-disp-' + Date.now(),
+        type: docType,
+        title,
+        summary: content,
+        timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+      });
+
+      appendMarkdownEntry(c, `Evidence Added (${docType})`, `**${title}**: ${content}`);
+      document.getElementById('dispute-doc-title').value = '';
+      document.getElementById('dispute-doc-content').value = '';
+
+      persistCase(c);
+      renderAll();
+      renderAdvisorHandoff();
+      showToast(`Added "${title}" to case knowledge base & trail`);
+    }
+
+    function sendGentleWindowReminder() {
+      const c = getActiveCase();
+      const reminder = `Gentle Filing Window Reminder: Keep a timestamped copy of your insurer's rejection/response and GRO escalation. Regulatory/Ombudsman dispute windows are time-bound—upload any documents you submit to the Ombudsman or regulator so your AI trail stays complete.`;
+      c.messages.push({ sender: 'ai', text: reminder });
+      appendMarkdownEntry(c, 'Gentle Filing Window Reminder', reminder);
+      persistCase(c);
+      renderChat(c);
+      renderMarkdownTrail(c);
+      showToast('Gentle dispute window reminder logged');
+    }
+
+    function renderAdvisorHandoff() {
+      const c = getActiveCase();
+      const enabled = document.getElementById('need-advisor-toggle').checked;
+      c.advisor.engaged = enabled;
+      const box = document.getElementById('advisor-handoff-box');
+      if (!enabled) {
+        box.classList.add('opacity-50');
+      } else {
+        box.classList.remove('opacity-50');
+      }
+
+      const providerSel = document.getElementById('advisor-provider-select').value;
+      c.advisor.provider = providerSel;
+      const emailMatch = providerSel.match(/\(([^)]+)\)/);
+      const emailAddr = emailMatch ? emailMatch[1] : 'advisor@claims.example.in';
+      document.getElementById('advisor-email-to').value = emailAddr;
+
+      const docRefs = c.evidenceTrail.map((d, idx) => `  [${idx + 1}] ${d.type}: ${d.title} — ${d.summary}`).join('\n');
+
+      const emailDraft = `To: ${emailAddr}
+Subject: Claim Dispute Assistance Request — ${c.patientName} | Claim ID: ${c.claimId} | ${c.insurer}
+
+Hello ${providerSel.split(' (')[0]} Team,
+
+I would like specialist assistance resolving a health insurance claim dispute for patient ${c.patientName} under ${c.insurer} (Claim ID: ${c.claimId}, Hospital: ${c.hospital}).
+
+Summary of Situation:
+- Current Health / Discharge Status: ${c.healthStatus} (${c.dischargeStatus})
+- TPA / Insurer Contact Logged: ${c.tpaContacts.deskId} | ${c.tpaContacts.phone} | ${c.tpaContacts.email}
+- Policy & Prospectus Scope: ${c.policyDoc} | ${c.prospectusDoc}
+
+Attached / Referenced Case Trail Documents:
+${docRefs}
+
+Please let us know next steps to review these documents and pursue formal resolution / Ombudsman escalation.
+
+Regards,
+${c.patientName} (CarePulse & ClaimShield Case Trail)`;
+
+      document.getElementById('advisor-email-draft').value = emailDraft;
+      persistCase(c);
+    }
+
+    function copyAdvisorEmail() {
+      const text = document.getElementById('advisor-email-draft').value;
+      navigator.clipboard?.writeText(text);
+      showToast('Ready-made advisor escalation email copied');
+    }
+
+    function runPeriodicAdvisorCheck() {
+      const c = getActiveCase();
+      const status = document.getElementById('advisor-status-select').value;
+      const note = document.getElementById('advisor-note-input').value.trim() || 'Periodic check-in logged by user.';
+      c.advisor.status = status;
+      c.advisor.updates.unshift({
+        timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+        status,
+        note
+      });
+
+      const aiMsg = `Periodic Advisor Check-In (${c.advisor.provider.split(' (')[0]}): Status set to "${status}". Note: ${note}. I'll keep tracking until your final verdict is uploaded.`;
+      c.messages.push({ sender: 'ai', text: aiMsg });
+      appendMarkdownEntry(c, 'Advisor Performance Check-In', `Status: **${status}** — ${note}`);
+      document.getElementById('advisor-note-input').value = '';
+
+      persistCase(c);
+      renderChat(c);
+      renderMarkdownTrail(c);
+      showToast('Advisor progress check-in recorded');
+    }
+
+    function recordFinalVerdictAndLearn() {
+      const c = getActiveCase();
+      const outcome = document.getElementById('verdict-outcome-select').value;
+      const amount = document.getElementById('verdict-amount-input').value.trim() || 'As per final order';
+      const summary = document.getElementById('verdict-summary-input').value.trim() || 'Final verdict recorded at case closure.';
+
+      c.verdict = { outcome, amount, summary };
+      c.evidenceTrail.push({
+        id: 'ev-verdict-' + Date.now(),
+        type: 'Final Verdict / Order',
+        title: `Outcome: ${outcome}`,
+        summary: `${amount} — ${summary}`,
+        timestamp: 'Case Closed'
+      });
+
+      appState.insurerInsights.unshift({
+        id: 'ins-verdict-' + Date.now(),
+        insurerPattern: `${c.insurer} — ${outcome}`,
+        impact: `Verdict Amount: ${amount}`,
+        recommendation: `Learned from case ${c.claimId}: ${summary}. Use this outcome to refine pre-auth checklists and insurer friction reports.`
+      });
+
+      const closeMsg = `Final verdict recorded (${outcome} • ${amount}). Your complete Markdown trail and outcome are now saved for model learning and insurer streamlining insights.`;
+      c.messages.push({ sender: 'ai', text: closeMsg });
+      appendMarkdownEntry(c, 'Case Closed — Final Verdict', `Outcome: **${outcome}** | Amount: ${amount} | Details: ${summary}`);
+
+      persistCase(c);
+      renderAll();
+      showToast('Final verdict saved & insurer insights updated');
+    }
+
+    // =========================================================================
+    // SCOPED GEMINI AI ASSISTANT (USES ONLY THIS CASE'S POLICY, PROSPECTUS & TRAIL)
+    // =========================================================================
+    function handleChatSubmit(e) {
+      e.preventDefault();
+      const input = document.getElementById('chat-input');
+      const prompt = input.value.trim();
+      if (!prompt) return;
+      input.value = '';
+      sendQuickPrompt(prompt);
+    }
+
+    async function sendQuickPrompt(prompt) {
+      const c = getActiveCase();
+      c.messages.push({ sender: 'user', text: prompt });
+      renderChat(c);
+
+      let reply = '';
+      if (appState.geminiApiKey) {
+        try {
+          reply = await callGeminiScopedAssistant(c, prompt);
+        } catch (_) {
+          reply = generateScopedPolicyReply(prompt);
+        }
+      } else {
+        reply = generateScopedPolicyReply(prompt);
+      }
+
+      c.messages.push({ sender: 'ai', text: reply });
+      appendMarkdownEntry(c, 'User Question', prompt);
+      appendMarkdownEntry(c, 'Scoped AI Assistant', reply);
+      persistCase(c);
+      renderChat(c);
+      renderMarkdownTrail(c);
+    }
+
+    async function callGeminiScopedAssistant(c, userPrompt) {
+      const systemInstruction = `You are a calm, compassionate health insurance companion and dispute guide for ${c.patientName}.
+STRICT KNOWLEDGE BOUNDARY: Base your guidance ONLY on this individual customer's policy document, enrollment prospectus, TPA contacts, and evidence trail below. Do not invent policy clauses outside this case.
+Case: ${c.title} | Claim: ${c.claimId} | Stage: ${c.stage}
+Policy Document: ${c.policyDoc}
+Policy Prospectus (Inclusions/Exclusions): ${c.prospectusDoc}
+TPA Contacts: ${JSON.stringify(c.tpaContacts)}
+Evidence Trail: ${c.evidenceTrail.map(e => `${e.type} - ${e.title}: ${e.summary}`).join(' | ')}`;
+
+      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${appState.geminiApiKey}`;
+      const res = await fetch(apiUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          contents: [{ parts: [{ text: userPrompt }] }],
+          systemInstruction: { parts: [{ text: systemInstruction }] }
+        })
+      });
+      const data = await res.json();
+      return data?.candidates?.[0]?.content?.parts?.[0]?.text || generateScopedPolicyReply(userPrompt);
+    }
+
+    function generateScopedPolicyReply(prompt) {
+      const c = getActiveCase();
+      const q = prompt.toLowerCase();
+      const latestEv = c.evidenceTrail[c.evidenceTrail.length - 1];
+
+      if (q.includes('inclusion') || q.includes('exclusion') || q.includes('policy') || q.includes('prospectus') || q.includes('room')) {
+        return `Based strictly on ${c.patientName}'s enrollment policy and prospectus:\n• Policy: ${c.policyDoc}\n• Prospectus Rules: ${c.prospectusDoc}\nIf the insurer or TPA cites a deduction or exclusion, ask them to point to the exact clause in this policy schedule and match it against your prospectus terms.`;
+      }
+
+      if (q.includes('tpa') || q.includes('stress') || q.includes('calm') || q.includes('contact')) {
+        return `Take a slow breath—we can handle this step by step. For ${c.insurer} (Claim ${c.claimId}), your logged contact is ${c.tpaContacts.deskId}, phone ${c.tpaContacts.phone}, and email ${c.tpaContacts.email}. Ask for a written reason for any pending/deducted item and log what they say in Stage 2.`;
+      }
+
+      return `For Claim ${c.claimId} (${c.insurer}), your knowledge base currently holds ${c.evidenceTrail.length} item(s)${latestEv ? `, most recently "${latestEv.title}" (${latestEv.summary})` : ''}. Keep all rejection notices, emails, and regulatory filings logged in Stage 4 so your Ombudsman filing or advisor handoff email stays complete.`;
+    }
+
+    // =========================================================================
+    // MARKDOWN TRAIL & FIRESTORE PERSISTENCE
+    // =========================================================================
+    function appendMarkdownEntry(c, heading, body) {
+      if (!c._mdEntries) {
+        c._mdEntries = [
+          `# CarePulse & ClaimShield Case Trail\n- **Patient:** ${c.patientName}\n- **Claim ID:** ${c.claimId}\n- **Insurer:** ${c.insurer}\n- **Hospital:** ${c.hospital}\n`
+        ];
+      }
+      const time = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+      c._mdEntries.push(`### [${time}] ${heading}\n${body}\n`);
+    }
+
+    function getMarkdownString(c) {
+      if (!c._mdEntries) {
+        appendMarkdownEntry(c, 'Initial Case Record', `Policy: ${c.policyDoc}\nProspectus: ${c.prospectusDoc}`);
+        c.messages.forEach(m => {
+          appendMarkdownEntry(c, m.sender === 'ai' ? 'AI Companion' : 'Patient / Caregiver', m.text);
+        });
+      }
+      return c._mdEntries.join('\n');
+    }
+
+    function renderMarkdownTrail(c) {
+      document.getElementById('markdown-trail-viewer').textContent = getMarkdownString(c);
+    }
+
+    function copyMarkdownTrail() {
+      const md = getMarkdownString(getActiveCase());
+      navigator.clipboard?.writeText(md);
+      showToast('Markdown case trail copied to clipboard');
+    }
+
+    function downloadMarkdownTrail() {
+      const c = getActiveCase();
+      const md = getMarkdownString(c);
+      const blob = new Blob([md], { type: 'text/markdown;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `${c.claimId}-case-trail.md`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast(`Downloaded ${c.claimId}-case-trail.md`);
+    }
+
+    async function persistCase(c) {
+      c.markdownTrail = getMarkdownString(c);
+      if (firestoreEnabled && appState.firestoreDb && firestoreModule) {
+        try {
+          const { doc, setDoc } = firestoreModule;
+          await setDoc(doc(appState.firestoreDb, 'carepulse_cases', c.id), {
+            id: c.id,
+            title: c.title,
+            patientName: c.patientName,
+            hospital: c.hospital,
+            insurer: c.insurer,
+            claimId: c.claimId,
+            stage: c.stage,
+            stressLevel: c.stressLevel,
+            healthStatus: c.healthStatus,
+            dischargeStatus: c.dischargeStatus,
+            satisfaction: c.satisfaction,
+            fnfLetter: c.fnfLetter,
+            policyDoc: c.policyDoc,
+            prospectusDoc: c.prospectusDoc,
+            tpaContacts: c.tpaContacts,
+            evidenceTrail: c.evidenceTrail,
+            messages: c.messages,
+            advisor: c.advisor,
+            verdict: c.verdict,
+            markdownTrail: c.markdownTrail,
+            updatedAt: new Date().toISOString()
+          });
+          document.getElementById('sync-status-pill').textContent = 'Synced to Firestore';
+        } catch (_) {
+          document.getElementById('sync-status-pill').textContent = 'Local Memory Mode';
+        }
+      }
+    }
+
+    // =========================================================================
+    // RENDERING ALL UI COMPONENTS
+    // =========================================================================
+    function renderAll() {
+      const c = getActiveCase();
+
+      // Switcher dropdown
+      const switcher = document.getElementById('case-switcher');
+      switcher.innerHTML = appState.cases.map(item =>
+        `<option value="${item.id}" ${item.id === c.id ? 'selected' : ''}>${escapeHtml(item.title)}</option>`
+      ).join('');
+
+      // Header badges
+      document.getElementById('case-header-title').textContent = c.title;
+      document.getElementById('case-claim-badge').textContent = `Claim: ${c.claimId}`;
+      document.getElementById('case-stress-badge').textContent = `Stress: ${c.stressLevel}`;
+      document.getElementById('case-header-sub').textContent = `${c.hospital} • ${c.insurer} • ${c.tpaContacts.deskId}`;
+      document.getElementById('current-stage-pill').textContent = `Stage ${c.stage} of 5`;
+      document.getElementById('ai-kb-case-label').textContent = `${c.patientName}'s (${c.claimId})`;
+
+      // 5-Stage Stepper styling & Stage Panels visibility
+      for (let s = 1; s <= 5; s++) {
+        const btn = document.getElementById(`step-btn-${s}`);
+        const panel = document.getElementById(`stage-panel-${s}`);
+        if (s === c.stage) {
+          btn.className = 'text-left p-3 rounded-xl border-2 border-care-700 bg-care-50 text-care-900 shadow-2xs transition';
+          panel.classList.remove('hidden');
+        } else if (s < c.stage) {
+          btn.className = 'text-left p-3 rounded-xl border border-emerald-200 bg-emerald-50/40 text-slate-800 hover:border-care-600 transition';
+          panel.classList.add('hidden');
+        } else {
+          btn.className = 'text-left p-3 rounded-xl border border-slate-200 bg-white text-slate-600 hover:border-slate-300 transition';
+          panel.classList.add('hidden');
+        }
+      }
+
+      // Stage 1 fields
+      document.getElementById('s1-policy-doc').value = c.policyDoc;
+      document.getElementById('s1-prospectus-doc').value = c.prospectusDoc;
+      document.getElementById('checkin-stress').value = c.stressLevel;
+
+      // Stage 2 fields
+      document.getElementById('tpa-desk-id').value = c.tpaContacts.deskId;
+      document.getElementById('tpa-phone').value = c.tpaContacts.phone;
+      document.getElementById('tpa-email').value = c.tpaContacts.email;
+
+      // Stage 3 fields
+      document.getElementById('s3-recovery-status').value = c.healthStatus;
+      document.getElementById('s3-satisfaction').value = c.satisfaction || 'unsure';
+      document.getElementById('s3-fnf-letter').value = c.fnfLetter || '';
+
+      // Stage 4 fields
+      document.getElementById('need-advisor-toggle').checked = !!c.advisor.engaged;
+      renderAdvisorHandoff();
+
+      // Stage 5 fields
+      if (c.verdict?.outcome) {
+        document.getElementById('case-closure-badge').textContent = `Closed: ${c.verdict.outcome}`;
+        document.getElementById('case-closure-badge').className = 'px-2.5 py-1 rounded-lg text-xs font-bold bg-emerald-100 text-emerald-900 shrink-0';
+      } else {
+        document.getElementById('case-closure-badge').textContent = `Advisor: ${c.advisor.status}`;
+        document.getElementById('case-closure-badge').className = 'px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-100 text-slate-800 shrink-0';
+      }
+
+      renderEvidenceTrail(c);
+      renderChat(c);
+      renderMarkdownTrail(c);
+    }
+
+    function renderEvidenceTrail(c) {
+      document.getElementById('evidence-count-badge').textContent = `${c.evidenceTrail.length} Items`;
+      const container = document.getElementById('evidence-trail-list');
+      container.innerHTML = c.evidenceTrail.map(item => `
+        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs">
+          <div class="flex items-center justify-between gap-2">
+            <span class="font-bold text-care-800">${escapeHtml(item.type)}</span>
+            <span class="text-[11px] text-slate-400">${escapeHtml(item.timestamp)}</span>
+          </div>
+          <p class="font-semibold text-slate-900 mt-0.5">${escapeHtml(item.title)}</p>
+          <p class="text-slate-600 mt-0.5 leading-relaxed">${escapeHtml(item.summary)}</p>
+        </div>
+      `).join('');
+    }
+
+    function renderChat(c) {
+      const box = document.getElementById('chat-messages-box');
+      box.innerHTML = c.messages.map(m => {
+        const isAi = m.sender === 'ai';
+        return `
+          <div class="flex ${isAi ? 'justify-start' : 'justify-end'}">
+            <div class="max-w-[88%] rounded-2xl px-3.5 py-2.5 whitespace-pre-line leading-relaxed ${
+              isAi
+                ? 'bg-care-50 border border-care-200/80 text-slate-800 rounded-tl-xs'
+                : 'bg-slate-900 text-white rounded-tr-xs'
+            }">
+              <div class="text-[10px] font-bold uppercase tracking-wider mb-1 ${isAi ? 'text-care-700' : 'text-teal-300'}">
+                ${isAi ? 'CarePulse AI Companion' : 'You'}
+              </div>
+              ${escapeHtml(m.text)}
+            </div>
+          </div>
+        `;
+      }).join('');
+      box.scrollTop = box.scrollHeight;
+    }
+
+    // =========================================================================
+    // INSURER INSIGHTS, NEW CASE & RUNTIME CONFIG MODALS
+    // =========================================================================
+    function toggleInsightsDrawer() {
+      const modal = document.getElementById('insights-modal');
+      const isHidden = modal.classList.contains('hidden');
+      if (isHidden) {
+        const totalCases = appState.cases.length;
+        const disputeCases = appState.cases.filter(c => c.satisfaction === 'no' || c.stage >= 4).length;
+        const closedVerdicts = appState.cases.filter(c => c.verdict?.outcome).length;
+
+        document.getElementById('insights-metrics-grid').innerHTML = `
+          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+            <div class="text-[11px] font-bold uppercase text-slate-500">Tracked Journeys</div>
+            <div class="text-2xl font-extrabold text-slate-900 mt-1">${totalCases}</div>
+          </div>
+          <div class="p-4 rounded-xl bg-amber-50 border border-amber-200">
+            <div class="text-[11px] font-bold uppercase text-amber-800">Dispute / Escalation Rate</div>
+            <div class="text-2xl font-extrabold text-amber-900 mt-1">${Math.round((disputeCases / Math.max(1, totalCases)) * 100)}%</div>
+          </div>
+          <div class="p-4 rounded-xl bg-emerald-50 border border-emerald-200">
+            <div class="text-[11px] font-bold uppercase text-emerald-800">Learned Verdicts & FnFs</div>
+            <div class="text-2xl font-extrabold text-emerald-900 mt-1">${closedVerdicts + appState.insurerInsights.length}</div>
+          </div>
+        `;
+
+        document.getElementById('insights-recommendations-list').innerHTML = appState.insurerInsights.map(ins => `
+          <div class="p-3.5 rounded-xl border border-slate-200 bg-white space-y-1">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="font-bold text-slate-900">${escapeHtml(ins.insurerPattern)}</span>
+              <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-care-50 text-care-800">${escapeHtml(ins.impact)}</span>
+            </div>
+            <p class="text-slate-600 leading-relaxed">${escapeHtml(ins.recommendation)}</p>
+          </div>
+        `).join('');
+
+        modal.classList.remove('hidden');
+      } else {
+        modal.classList.add('hidden');
+      }
+    }
+
+    function openNewCaseModal() {
+      document.getElementById('new-case-modal').classList.remove('hidden');
+    }
+
+    function closeNewCaseModal() {
+      document.getElementById('new-case-modal').classList.add('hidden');
+    }
+
+    function createNewCase(e) {
+      e.preventDefault();
+      const patientName = document.getElementById('nc-patient').value.trim();
+      const hospital = document.getElementById('nc-hospital').value.trim();
+      const claimParts = document.getElementById('nc-claim').value.trim();
+      const tpaRaw = document.getElementById('nc-tpa').value.trim();
+      const policyDoc = document.getElementById('nc-policy').value.trim();
+      const prospectusDoc = document.getElementById('nc-prospectus').value.trim();
+
+      const newId = 'case-' + Date.now();
+      const claimId = claimParts.split('—').pop()?.trim() || `CLM-${Date.now().toString().slice(-5)}`;
+      const insurer = claimParts.split('—')[0]?.trim() || claimParts;
+
+      const created = {
+        id: newId,
+        title: `${patientName} — ${insurer} (${claimId})`,
+        patientName,
+        hospital,
+        insurer,
+        claimId,
+        stage: 1,
+        stressLevel: 'Moderate',
+        healthStatus: 'Admitted — initial check-in',
+        dischargeStatus: 'Claim registered on admission',
+        satisfaction: 'unsure',
+        fnfLetter: '',
+        policyDoc,
+        prospectusDoc,
+        tpaContacts: {
+          deskId: insurer + ' Claims Desk',
+          phone: tpaRaw,
+          email: tpaRaw.includes('@') ? tpaRaw : 'claims.desk@insurer.example'
+        },
+        evidenceTrail: [
+          {
+            id: 'ev-' + Date.now(),
+            type: 'Policy & Prospectus (Enrollment)',
+            title: `Enrollment Documents — ${patientName}`,
+            summary: `${policyDoc} | Prospectus: ${prospectusDoc}`,
+            timestamp: 'Just now'
+          }
+        ],
+        messages: [
+          {
+            sender: 'ai',
+            text: `Hello ${patientName}, I've registered your case (${claimId}) at ${hospital} and loaded your policy + prospectus as our scoped knowledge base. How are you feeling today, and how is discharge looking?`
+          }
+        ],
+        advisor: {
+          engaged: false,
+          provider: 'Insurance Samadhan (support@insurancesamadhan.com)',
+          status: 'Not needed yet',
+          updates: []
+        },
+        verdict: { outcome: '', amount: '', summary: '' }
+      };
+
+      appState.cases.unshift(created);
+      appState.activeCaseId = newId;
+      closeNewCaseModal();
+      persistCase(created);
+      renderAll();
+      showToast('Created new case & started Stage 1');
+    }
+
+    function openSettingsModal() {
+      document.getElementById('cfg-gemini-key').value = appState.geminiApiKey;
+      document.getElementById('cfg-firebase-json').value = appState.firebaseConfig ? JSON.stringify(appState.firebaseConfig, null, 2) : '';
+      document.getElementById('settings-modal').classList.remove('hidden');
+    }
+
+    function closeSettingsModal() {
+      document.getElementById('settings-modal').classList.add('hidden');
+    }
+
+    function saveRuntimeConfig() {
+      appState.geminiApiKey = document.getElementById('cfg-gemini-key').value.trim();
+      const rawFb = document.getElementById('cfg-firebase-json').value.trim();
+      if (rawFb && firebaseModule && firestoreModule) {
+        try {
+          const parsed = JSON.parse(rawFb);
+          appState.firebaseConfig = parsed;
+          const fbApp = firebaseModule.initializeApp(parsed);
+          appState.firestoreDb = firestoreModule.getFirestore(fbApp);
+          firestoreEnabled = true;
+          document.getElementById('sync-status-pill').textContent = 'Firestore Connected';
+          persistCase(getActiveCase());
+        } catch (_) {
+          showToast('Invalid Firebase JSON — staying in Local + Firestore Ready mode');
+        }
+      }
+      closeSettingsModal();
+      showToast('Settings saved');
+    }
+
+    function loadTextIntoField(event, targetId) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        document.getElementById(targetId).value = String(ev.target?.result || '').slice(0, 3000);
+        showToast(`Loaded "${file.name}"`);
+      };
+      reader.readAsText(file);
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toast-msg').textContent = msg;
+      toast.classList.remove('hidden');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => toast.classList.add('hidden'), 2800);
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    // Initial render
+    renderAll();
+  </script>
+</body>
+</html>
