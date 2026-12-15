@@ -14,6 +14,7 @@ import { initializeApp } from 'firebase/app';
 import { getFirestore, collection, doc, setDoc, getDocs } from 'firebase/firestore';
 import { ModalDocumentUploader, ModalUploadPayload } from './components/NewCaseModalUpload';
 import { IndexedPageChunk } from './utils/pdfExtractor';
+import { TopNav, ActiveTab, CaseOption } from './components/TopNav';
 
 // Firebase Configuration from Provisioning
 const firebaseConfig = {
@@ -593,15 +594,31 @@ export default function App() {
   const [cases, setCases] = useState<any[]>(() => {
     const saved = localStorage.getItem('carepulse_firestore_cases');
     if (saved) {
-      try { return JSON.parse(saved); } catch (_) { }
+      try {
+        const parsed = JSON.parse(saved);
+        if (Array.isArray(parsed) && parsed.length > 0) {
+          return parsed.map((c: any) => ({
+            ...c,
+            evidenceTrail: Array.isArray(c.evidenceTrail) ? c.evidenceTrail : [],
+            messages: Array.isArray(c.messages) ? c.messages : []
+          }));
+        }
+      } catch (_) { }
     }
-    return INITIAL_CASES;
+    return INITIAL_CASES.map((c: any) => ({
+      ...c,
+      evidenceTrail: Array.isArray(c.evidenceTrail) ? c.evidenceTrail : [],
+      messages: Array.isArray(c.messages) ? c.messages : []
+    }));
   });
 
   const [verdictLearnings, setVerdictLearnings] = useState<any[]>(() => {
     const saved = localStorage.getItem('carepulse_firestore_verdictLearnings');
     if (saved) {
-      try { return JSON.parse(saved); } catch (_) { }
+      try {
+        const parsed = JSON.parse(saved);
+        if (Array.isArray(parsed)) return parsed;
+      } catch (_) { }
     }
     return INITIAL_VERDICT_LEARNINGS;
   });
@@ -635,6 +652,7 @@ export default function App() {
     }
   }, [knowledgeSources]);
 
+  const [activeTab, setActiveTab] = useState<ActiveTab>('workspace');
   const [activeCaseId, setActiveCaseId] = useState<string>(() => cases[0]?.id || 'us-demo-1-appendectomy');
   const [geminiApiKey, setGeminiApiKey] = useState<string>(() => localStorage.getItem('carepulse_gemini_key') || '');
   const [syncStatus] = useState<string>('Firestore Connected');
@@ -648,7 +666,7 @@ export default function App() {
   const [showEmbedModal, setShowEmbedModal] = useState<boolean>(false);
   const [embedHtmlContent, setEmbedHtmlContent] = useState<string>('');
 
-  const activeCase = cases.find(c => c.id === activeCaseId) || cases[0];
+  const activeCase = cases.find(c => c.id === activeCaseId) || cases[0] || INITIAL_CASES[0];
   const regionRule = regionRules[activeCase?.region || 'IN'] || regionRules['IN'];
 
   // New case form state
@@ -1041,71 +1059,26 @@ Tone & Style:
 
   return (
     <div className="min-h-screen flex flex-col bg-slate-50 text-slate-900 font-sans">
-      {/* TOP HEADER */}
-      <header className="sticky top-0 z-30 bg-teal-900 text-white border-b border-teal-800 shadow-sm">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-xl bg-teal-700 border border-teal-600/60 flex items-center justify-center shrink-0">
-              <Heart className="w-5 h-5 text-teal-200" />
-            </div>
-            <div>
-              <div className="flex items-center gap-2">
-                <span className="font-bold text-base sm:text-lg tracking-tight">CarePulse & ClaimShield</span>
-                <span className="px-2 py-0.5 rounded-full text-[11px] font-medium bg-teal-800 text-teal-200 border border-teal-700 flex items-center gap-1">
-                  <Database className="w-3 h-3 text-teal-300" /> Firestore Connected
-                </span>
-              </div>
-              <p className="text-[11px] text-teal-100/80 hidden sm:block">Hospital-to-Settlement Companion • Gemini 2.5 Flash • Scoped AI Knowledge Base</p>
-            </div>
-          </div>
+      {/* TOP NAVIGATION */}
+      <TopNav
+        activeTab={activeTab}
+        onSelectTab={setActiveTab}
+        cases={(cases || []).map(c => ({
+          id: c.id,
+          label: `${c.patientName} — ${c.insurerName} (${c.claimNumber})`
+        }))}
+        selectedCaseId={activeCaseId}
+        onSelectCase={setActiveCaseId}
+        onNewCase={() => setShowNewCaseModal(true)}
+        isFirestoreConnected={Boolean(db)}
+        onOpenSettings={() => setShowSettingsModal(true)}
+        onOpenLivePreview={() => setShowEmbedModal(true)}
+      />
 
-          <div className="flex flex-wrap items-center gap-2">
-            <select
-              value={activeCaseId}
-              onChange={e => setActiveCaseId(e.target.value)}
-              className="bg-teal-800 text-white text-xs sm:text-sm font-medium px-3 py-2 rounded-xl border border-teal-700 focus:outline-none focus:ring-2 focus:ring-teal-400"
-            >
-              {cases.map(c => (
-                <option key={c.id} value={c.id}>{c.patientName} — {c.insurerName} ({c.claimNumber})</option>
-              ))}
-            </select>
-
-            <button
-              onClick={() => setShowNewCaseModal(true)}
-              className="px-3 py-2 rounded-xl bg-teal-500 hover:bg-teal-400 text-slate-950 font-semibold text-xs transition flex items-center gap-1.5 shadow-xs"
-            >
-              <Plus className="w-4 h-4" />
-              <span>New Case</span>
-            </button>
-
-            <button
-              onClick={() => setShowEmbedModal(true)}
-              className="px-3 py-2 rounded-xl bg-teal-800 hover:bg-teal-700 text-teal-100 font-semibold text-xs border border-teal-700 transition flex items-center gap-1.5"
-            >
-              <Eye className="w-4 h-4 text-teal-300" />
-              <span>Live Preview Embed (As-Is)</span>
-            </button>
-
-            <button
-              onClick={() => setShowInsightsModal(true)}
-              className="px-3 py-2 rounded-xl bg-teal-800 hover:bg-teal-700 text-teal-100 font-semibold text-xs border border-teal-700 transition flex items-center gap-1.5"
-            >
-              <BarChart3 className="w-4 h-4 text-amber-300" />
-              <span>Insurer Insights</span>
-            </button>
-
-            <button
-              onClick={() => setShowSettingsModal(true)}
-              className="px-3 py-2 rounded-xl bg-teal-800 hover:bg-teal-700 text-teal-100 font-semibold text-xs border border-teal-700 transition flex items-center gap-1"
-            >
-              <Settings className="w-4 h-4" />
-            </button>
-          </div>
-        </div>
-      </header>
-
-      {/* ACTIVE CASE BANNER & 5-STAGE STEPPER */}
-      <section className="bg-white border-b border-slate-200 shadow-2xs">
+      {activeTab === 'workspace' && (
+        <>
+          {/* ACTIVE CASE BANNER & 5-STAGE STEPPER */}
+          <section className="bg-white border-b border-slate-200 shadow-2xs">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
@@ -1393,8 +1366,8 @@ Tone & Style:
 
                       setCases((prev: any[]) => prev.map(c => {
                         if (c.id === activeCaseId) {
-                          const updatedTrail = [...c.evidenceTrail, newEv];
-                          const msgs = [...c.messages, { sender: 'user' as const, text: userMsg }, { sender: 'ai' as const, text: aiReply }];
+                          const updatedTrail = [...(c.evidenceTrail || []), newEv];
+                          const msgs = [...(c.messages || []), { sender: 'user' as const, text: userMsg }, { sender: 'ai' as const, text: aiReply }];
                           const trail = appendTrailEntry(c, 'TPA Check-In', userMsg);
                           return { ...c, evidenceTrail: updatedTrail, messages: msgs, markdownTrail: trail };
                         }
@@ -1556,7 +1529,7 @@ Tone & Style:
                     };
                     setCases((prev: any[]) => prev.map(c => c.id === activeCaseId ? {
                       ...c,
-                      evidenceTrail: [...c.evidenceTrail, newEv],
+                      evidenceTrail: [...(c.evidenceTrail || []), newEv],
                       markdownTrail: appendTrailEntry(c, `Evidence Added (${typeEl.value})`, contentEl.value.trim())
                     } : c));
                     titleEl.value = '';
@@ -1653,7 +1626,7 @@ Summary of Case & Knowledge Base:
 - Policy Summary: ${activeCase.policyDocumentSummary}
 
 Attached Evidence Trail Documents:
-${activeCase.evidenceTrail.map((d: any, idx: number) => `  [${idx + 1}] ${d.type}: ${d.title} — ${d.summary}`).join('\n')}
+${(activeCase.evidenceTrail || []).map((d: any, idx: number) => `  [${idx + 1}] ${d.type}: ${d.title} — ${d.summary}`).join('\n')}
 
 Please review our case files and advise on the next steps for ${activeCase.regulatoryBody} escalation.
 
@@ -1880,7 +1853,7 @@ ${activeCase.caregiverName} (Caregiver for ${activeCase.patientName})`}
             </div>
 
             <div className="flex-1 overflow-y-auto py-3 space-y-3 text-xs sm:text-sm">
-              {activeCase.messages.map((m: any, idx: number) => {
+              {(activeCase.messages || []).map((m: any, idx: number) => {
                 const isAi = m.sender === 'ai';
                 return (
                   <div key={idx} className={`flex ${isAi ? 'justify-start' : 'justify-end'}`}>
@@ -1978,6 +1951,156 @@ ${activeCase.caregiverName} (Caregiver for ${activeCase.patientName})`}
           </div>
         </div>
       </main>
+    </>
+  )}
+
+  {/* TAB 2: HOW IT WORKS */}
+  {activeTab === 'how-it-works' && (
+    <div className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+      <div className="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-xs">
+        <div className="max-w-3xl space-y-3">
+          <span className="px-2.5 py-1 rounded-full text-xs font-semibold bg-teal-50 text-teal-800 border border-teal-200">
+            End-to-End Architectural Walkthrough
+          </span>
+          <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900">
+            How CarePulse &amp; ClaimShield Works
+          </h2>
+          <p className="text-sm sm:text-base text-slate-600 leading-relaxed">
+            A compassionate, clinically guided patient companion and claim dispute engine. From the moment of hospital admission to full and final settlement, CarePulse &amp; ClaimShield combines browser-based low-token document extraction, customer-scoped Gemini intelligence, and statutory regulatory escalation.
+          </p>
+        </div>
+
+        <div className="mt-8 grid grid-cols-1 md:grid-cols-5 gap-4">
+          {[
+            {
+              step: '1',
+              title: 'Admission & Policy Binding',
+              badge: 'Stage 1',
+              desc: 'Client-side extraction of policy wording, schedule, and prospectus using pdfjs-dist. Automatically segments text into [Page X] chunks and indexes waiting periods (30d, 24m, 36m PED) and non-payable Annexure I exclusions.'
+            },
+            {
+              step: '2',
+              title: 'TPA & Scoped AI Navigator',
+              badge: 'Stage 2',
+              desc: 'Empathetic Gemini Companion acts as a bedside nurse-advocate. Strict customer data isolation ensures policy prospectus limits, deductible status, and TPA query handling never leak across patient files.'
+            },
+            {
+              step: '3',
+              title: 'Discharge & FnF Settlement',
+              badge: 'Stage 3',
+              desc: 'Validates final hospital bills, logs itemized non-medical deductions, captures the Full & Final (FnF) claim letter, and checks patient/caregiver satisfaction before deciding whether to close or dispute.'
+            },
+            {
+              step: '4',
+              title: 'Dispute Trail & Ombudsman',
+              badge: 'Stage 4',
+              desc: 'Enforces regional appeal windows (365 days for IRDAI Bima Bharosa / Insurance Ombudsman in India; 180 days for ERISA / DOI in the US). Prepares ready-to-send dispute packets for specialist advisors like Insurance Samadhan.'
+            },
+            {
+              step: '5',
+              title: 'Verdict & Insurer Insights',
+              badge: 'Stage 5',
+              desc: 'Archives final outcomes into Firestore verdictLearnings. Powers real-time B2B analytics highlighting insurer process bottlenecks, wrongful TPA deductions, and settlement turnaround metrics.'
+            }
+          ].map(card => (
+            <div key={card.step} className="rounded-xl border border-slate-200 bg-slate-50 p-4 flex flex-col justify-between space-y-3">
+              <div>
+                <div className="flex items-center justify-between">
+                  <span className="w-7 h-7 rounded-lg bg-teal-700 text-white font-bold text-xs flex items-center justify-center">
+                    {card.step}
+                  </span>
+                  <span className="text-[11px] font-bold text-teal-800 uppercase tracking-wider">{card.badge}</span>
+                </div>
+                <h3 className="font-bold text-slate-900 text-sm mt-2">{card.title}</h3>
+                <p className="text-xs text-slate-600 leading-relaxed mt-1">{card.desc}</p>
+              </div>
+            </div>
+          ))}
+        </div>
+
+        <div className="mt-8 pt-6 border-t border-slate-100 flex flex-wrap items-center justify-between gap-4">
+          <div className="flex flex-wrap items-center gap-3 text-xs text-slate-500">
+            <span className="flex items-center gap-1.5"><CheckCircle2 className="w-4 h-4 text-emerald-600" /> Client-Side Low-Token Extraction</span>
+            <span className="flex items-center gap-1.5"><CheckCircle2 className="w-4 h-4 text-emerald-600" /> Firestore &amp; LocalStorage Fallback</span>
+            <span className="flex items-center gap-1.5"><CheckCircle2 className="w-4 h-4 text-emerald-600" /> Cloudflare R2 Downloads</span>
+            <span className="flex items-center gap-1.5"><CheckCircle2 className="w-4 h-4 text-emerald-600" /> Zero .md Labels in UI</span>
+          </div>
+
+          <button
+            type="button"
+            onClick={() => setActiveTab('workspace')}
+            className="px-4 py-2 rounded-xl bg-teal-700 hover:bg-teal-800 text-white font-semibold text-xs sm:text-sm transition flex items-center gap-1.5"
+          >
+            <span>Open Case Workspace</span>
+            <ChevronRight className="w-4 h-4" />
+          </button>
+        </div>
+      </div>
+    </div>
+  )}
+
+  {/* TAB 3: INSURER INSIGHTS VIEW */}
+  {activeTab === 'insights' && (
+    <div className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
+      <div className="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-xs space-y-6">
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-slate-100 pb-5">
+          <div>
+            <span className="text-xs font-bold uppercase tracking-wider text-teal-700">B2B Intelligence &amp; Process Analytics</span>
+            <h2 className="text-xl sm:text-2xl font-bold text-slate-900 mt-1">Insurer Process Friction &amp; Settlement Insights</h2>
+            <p className="text-xs sm:text-sm text-slate-600 mt-1">
+              Live intelligence aggregated from the Firestore <code className="text-teal-800 font-semibold">verdictLearnings</code> collection ({verdictLearnings.length} learned records) to help healthcare systems and insurers eliminate dispute bottlenecks.
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={() => setActiveTab('workspace')}
+            className="self-start sm:self-auto px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-medium text-xs transition"
+          >
+            ← Back to Workspace
+          </button>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div className="p-5 rounded-xl bg-slate-50 border border-slate-200">
+            <div className="text-xs font-bold uppercase tracking-wider text-slate-500">Tracked Cases</div>
+            <div className="text-3xl font-extrabold text-slate-900 mt-1.5">{cases.length}</div>
+            <p className="text-[11px] text-slate-500 mt-1">US &amp; India hospital claims</p>
+          </div>
+          <div className="p-5 rounded-xl bg-amber-50 border border-amber-200">
+            <div className="text-xs font-bold uppercase tracking-wider text-amber-800">Learned Verdict Documents</div>
+            <div className="text-3xl font-extrabold text-amber-900 mt-1.5">{verdictLearnings.length}</div>
+            <p className="text-[11px] text-amber-700 mt-1">Recorded in verdictLearnings</p>
+          </div>
+          <div className="p-5 rounded-xl bg-emerald-50 border border-emerald-200">
+            <div className="text-xs font-bold uppercase tracking-wider text-emerald-800">Jurisdictions Configured</div>
+            <div className="text-3xl font-extrabold text-emerald-900 mt-1.5">{Object.keys(regionRules).length} Regions</div>
+            <p className="text-[11px] text-emerald-700 mt-1">IRDAI (IN), ERISA/DOI (US), Custom</p>
+          </div>
+        </div>
+
+        <div className="space-y-3">
+          <h3 className="text-xs font-bold uppercase tracking-wider text-slate-700">Detailed Insurer Learnings &amp; Friction Patterns</h3>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+            {(verdictLearnings || []).map((lrn: any) => (
+              <div key={lrn.learningId} className="p-4 rounded-xl border border-slate-200 bg-slate-50/70 space-y-2">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="font-bold text-slate-900 text-sm">{lrn.insurerName} ({lrn.claimNumber})</span>
+                  <span className="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-teal-100 text-teal-800">{lrn.outcomeStatus}</span>
+                </div>
+                <div className="inline-block px-2 py-0.5 rounded-md text-[11px] font-medium bg-white border border-slate-200 text-slate-700">
+                  Friction: {lrn.frictionCategory}
+                </div>
+                <p className="text-slate-600 leading-relaxed">{lrn.keyLearningAndInsurerInsight}</p>
+                <div className="text-[10px] text-slate-400 pt-1 border-t border-slate-200/60">
+                  Recorded on {lrn.recordedAt} • Source ID: {lrn.learningId}
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    </div>
+  )}
 
       {/* INSURER INSIGHTS MODAL (POWERED BY verdictLearnings COLLECTION) */}
       {showInsightsModal && (
@@ -2014,7 +2137,7 @@ ${activeCase.caregiverName} (Caregiver for ${activeCase.patientName})`}
             <div className="space-y-2.5">
               <h4 className="text-xs font-bold uppercase tracking-wider text-slate-600">Learned Insights from <code className="text-teal-800">verdictLearnings</code> Collection</h4>
               <div className="space-y-2.5 text-xs">
-                {verdictLearnings.map((lrn: any) => (
+                {(verdictLearnings || []).map((lrn: any) => (
                   <div key={lrn.learningId} className="p-3.5 rounded-xl border border-slate-200 bg-white space-y-1">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <span className="font-bold text-slate-900">{lrn.insurerName} ({lrn.claimNumber}) — <span className="text-teal-700">{lrn.outcomeStatus}</span></span>
