@@ -110,7 +110,7 @@ export const TopNav: React.FC<TopNavProps> = ({
             onChange={(e) => onSelectCase(e.target.value)}
             className="min-w-0 flex-1 rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-800 shadow-2xs focus:border-teal-600 focus:outline-none sm:max-w-xs"
           >
-            {(cases || []).map((item) => (
+            {cases.map((item) => (
               <option key={item.id} value={item.id}>
                 {item.label}
               </option>

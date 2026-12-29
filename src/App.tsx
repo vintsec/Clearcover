@@ -594,31 +594,15 @@ export default function App() {
   const [cases, setCases] = useState<any[]>(() => {
     const saved = localStorage.getItem('carepulse_firestore_cases');
     if (saved) {
-      try {
-        const parsed = JSON.parse(saved);
-        if (Array.isArray(parsed) && parsed.length > 0) {
-          return parsed.map((c: any) => ({
-            ...c,
-            evidenceTrail: Array.isArray(c.evidenceTrail) ? c.evidenceTrail : [],
-            messages: Array.isArray(c.messages) ? c.messages : []
-          }));
-        }
-      } catch (_) { }
+      try { return JSON.parse(saved); } catch (_) { }
     }
-    return INITIAL_CASES.map((c: any) => ({
-      ...c,
-      evidenceTrail: Array.isArray(c.evidenceTrail) ? c.evidenceTrail : [],
-      messages: Array.isArray(c.messages) ? c.messages : []
-    }));
+    return INITIAL_CASES;
   });
 
   const [verdictLearnings, setVerdictLearnings] = useState<any[]>(() => {
     const saved = localStorage.getItem('carepulse_firestore_verdictLearnings');
     if (saved) {
-      try {
-        const parsed = JSON.parse(saved);
-        if (Array.isArray(parsed)) return parsed;
-      } catch (_) { }
+      try { return JSON.parse(saved); } catch (_) { }
     }
     return INITIAL_VERDICT_LEARNINGS;
   });
@@ -666,7 +650,7 @@ export default function App() {
   const [showEmbedModal, setShowEmbedModal] = useState<boolean>(false);
   const [embedHtmlContent, setEmbedHtmlContent] = useState<string>('');
 
-  const activeCase = cases.find(c => c.id === activeCaseId) || cases[0] || INITIAL_CASES[0];
+  const activeCase = cases.find(c => c.id === activeCaseId) || cases[0];
   const regionRule = regionRules[activeCase?.region || 'IN'] || regionRules['IN'];
 
   // New case form state
@@ -1063,7 +1047,7 @@ Tone & Style:
       <TopNav
         activeTab={activeTab}
         onSelectTab={setActiveTab}
-        cases={(cases || []).map(c => ({
+        cases={cases.map(c => ({
           id: c.id,
           label: `${c.patientName} — ${c.insurerName} (${c.claimNumber})`
         }))}
@@ -1366,8 +1350,8 @@ Tone & Style:
 
                       setCases((prev: any[]) => prev.map(c => {
                         if (c.id === activeCaseId) {
-                          const updatedTrail = [...(c.evidenceTrail || []), newEv];
-                          const msgs = [...(c.messages || []), { sender: 'user' as const, text: userMsg }, { sender: 'ai' as const, text: aiReply }];
+                          const updatedTrail = [...c.evidenceTrail, newEv];
+                          const msgs = [...c.messages, { sender: 'user' as const, text: userMsg }, { sender: 'ai' as const, text: aiReply }];
                           const trail = appendTrailEntry(c, 'TPA Check-In', userMsg);
                           return { ...c, evidenceTrail: updatedTrail, messages: msgs, markdownTrail: trail };
                         }
@@ -1529,7 +1513,7 @@ Tone & Style:
                     };
                     setCases((prev: any[]) => prev.map(c => c.id === activeCaseId ? {
                       ...c,
-                      evidenceTrail: [...(c.evidenceTrail || []), newEv],
+                      evidenceTrail: [...c.evidenceTrail, newEv],
                       markdownTrail: appendTrailEntry(c, `Evidence Added (${typeEl.value})`, contentEl.value.trim())
                     } : c));
                     titleEl.value = '';
@@ -1626,7 +1610,7 @@ Summary of Case & Knowledge Base:
 - Policy Summary: ${activeCase.policyDocumentSummary}
 
 Attached Evidence Trail Documents:
-${(activeCase.evidenceTrail || []).map((d: any, idx: number) => `  [${idx + 1}] ${d.type}: ${d.title} — ${d.summary}`).join('\n')}
+${activeCase.evidenceTrail.map((d: any, idx: number) => `  [${idx + 1}] ${d.type}: ${d.title} — ${d.summary}`).join('\n')}
 
 Please review our case files and advise on the next steps for ${activeCase.regulatoryBody} escalation.
 
@@ -1853,7 +1837,7 @@ ${activeCase.caregiverName} (Caregiver for ${activeCase.patientName})`}
             </div>
 
             <div className="flex-1 overflow-y-auto py-3 space-y-3 text-xs sm:text-sm">
-              {(activeCase.messages || []).map((m: any, idx: number) => {
+              {activeCase.messages.map((m: any, idx: number) => {
                 const isAi = m.sender === 'ai';
                 return (
                   <div key={idx} className={`flex ${isAi ? 'justify-start' : 'justify-end'}`}>
@@ -2081,7 +2065,7 @@ ${activeCase.caregiverName} (Caregiver for ${activeCase.patientName})`}
         <div className="space-y-3">
           <h3 className="text-xs font-bold uppercase tracking-wider text-slate-700">Detailed Insurer Learnings &amp; Friction Patterns</h3>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
-            {(verdictLearnings || []).map((lrn: any) => (
+            {verdictLearnings.map((lrn: any) => (
               <div key={lrn.learningId} className="p-4 rounded-xl border border-slate-200 bg-slate-50/70 space-y-2">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <span className="font-bold text-slate-900 text-sm">{lrn.insurerName} ({lrn.claimNumber})</span>
@@ -2137,7 +2121,7 @@ ${activeCase.caregiverName} (Caregiver for ${activeCase.patientName})`}
             <div className="space-y-2.5">
               <h4 className="text-xs font-bold uppercase tracking-wider text-slate-600">Learned Insights from <code className="text-teal-800">verdictLearnings</code> Collection</h4>
               <div className="space-y-2.5 text-xs">
-                {(verdictLearnings || []).map((lrn: any) => (
+                {verdictLearnings.map((lrn: any) => (
                   <div key={lrn.learningId} className="p-3.5 rounded-xl border border-slate-200 bg-white space-y-1">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <span className="font-bold text-slate-900">{lrn.insurerName} ({lrn.claimNumber}) — <span className="text-teal-700">{lrn.outcomeStatus}</span></span>
